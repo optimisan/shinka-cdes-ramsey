@@ -23,6 +23,8 @@ class EvolutionConfig:
     cdes_enabled: bool = False
     cdes_contract: str = ""
     cdes_max_rounds: int = 8
+    # Explicit task-specific checker. Empty means advisory-only CDES.
+    cdes_symbolic: str = ""
     task_sys_msg: Optional[str] = DEFAULT_TASK_SYS_MSG
     patch_types: List[str] = field(default_factory=default_patch_types)
     patch_type_probs: List[float] = field(default_factory=default_patch_type_probs)

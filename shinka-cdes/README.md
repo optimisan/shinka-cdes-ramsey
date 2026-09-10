@@ -1,3 +1,11 @@
+# Local CDES extension
+
+This directory is a vendored ShinkaEvolve copy with a small, opt-in CDES extension.
+Upstream license and documentation are retained below. See the
+[CDES implementation guide](../docs/CDES_IMPLEMENTATION.md) for configuration,
+certificate storage, block backtracking, symbolic enforcement, and tested examples.
+The original unmodified copy remains at `../upstream/shinkaevolve`.
+
 <h1 align="center">
   <a href="https://github.com/SakanaAI/ShinkaEvolve"><img src="https://raw.githubusercontent.com/SakanaAI/ShinkaEvolve/main/shinka/favicon.png" width="180" /></a><br>
   <b><code>ShinkaEvolve</code>: Towards Open-Ended and Sample-Efficient Program Evolution 🧬</b><br>

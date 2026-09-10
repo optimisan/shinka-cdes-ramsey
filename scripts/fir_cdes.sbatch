@@ -8,4 +8,7 @@
 set -euo pipefail
 module load python/3.11
 export PYTHONPATH="$PWD/shinka-cdes:${PYTHONPATH:-}"
+source .venv/bin/activate
+python -m pytest shinka-cdes/tests/test_cdes.py -q
 python shinka-cdes/examples/cdes_sine/demo.py --output "$PWD/results/fir-advisory"
+python shinka-cdes/examples/cdes_sine/demo.py --enforce --output "$PWD/results/fir-enforced"

@@ -1,0 +1,47 @@
+{
+  "mode": "live",
+  "enforcement": false,
+  "correct": true,
+  "error": "",
+  "fault_injected": true,
+  "seed_score": 0.10452066243703832,
+  "candidate_score": 0.987058661847509,
+  "metrics": {
+    "combined_score": 0.987058661847509,
+    "public": {
+      "score": 0.987058661847509,
+      "mean_abs_error": 0.0006216038161503365,
+      "rmse": 0.0015464353718302065,
+      "max_abs_error": 0.006925270707505027
+    },
+    "private": {
+      "num_points": 161
+    }
+  },
+  "trace": [
+    {
+      "round": 0,
+      "decision": "continue",
+      "blocks": 1
+    },
+    {
+      "round": 1,
+      "decision": "backtrack",
+      "keep_blocks": 0,
+      "removed_blocks": [
+        "def approximate(x: float) -> float:\n",
+        "    return math.sin(x)\n"
+      ],
+      "reason": "The block uses math.sin(x) which violates the contract constraint of 'No imports or function calls' and 'Use only x, finite numeric constants, assignments, return, +, -, *, / and nonnegative integer powers'.",
+      "authority": "llm_advisory",
+      "learned_certificate": false
+    },
+    {
+      "round": 2,
+      "decision": "continue",
+      "blocks": 1
+    }
+  ],
+  "cost": 0.001767275,
+  "model": "qwen/qwen3-coder"
+}

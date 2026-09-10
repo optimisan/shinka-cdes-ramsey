@@ -1,0 +1,40 @@
+{
+  "programs": [
+    {
+      "generation": 0,
+      "correct": true,
+      "score": 0.10452066243703832,
+      "code_file": "generation_0.py",
+      "model": null,
+      "api_cost": 0.0,
+      "provider_calls": 0
+    },
+    {
+      "generation": 1,
+      "correct": true,
+      "score": 0.987058661847509,
+      "code_file": "generation_1.py",
+      "model": "openrouter/qwen/qwen3-coder",
+      "api_cost": 0.0006810799999999999,
+      "provider_calls": 2
+    }
+  ],
+  "certificates": [
+    {
+      "scope": "512b69d2260609ca628cd4bbb2101d2c3820f668f25e1374eaf46db2efe7cf9b",
+      "kind": "generation_trace",
+      "source": "# EVOLVE-BLOCK-START\ndef approximate(x: float) -> float:\n    # Taylor series approximation of sine: x - x^3/3! + x^5/5! - x^7/7! + x^9/9!\n    x2 = x * x\n    x3 = x2 * x\n    x5 = x3 * x2\n    x7 = x5 * x2\n    x9 = x7 * x2\n    \n    result = x - (x3 / 6.0) + (x5 / 120.0) - (x7 / 5040.0) + (x9 / 362880.0)\n    return result\n\n# EVOLVE-BLOCK-END\n",
+      "payload": {
+        "cost": 0.0006810799999999999,
+        "events": [
+          {
+            "blocks": 1,
+            "decision": "continue",
+            "round": 0
+          }
+        ]
+      }
+    }
+  ],
+  "assurance": "Actual Shinka runner, finite sine evaluator, not a correctness proof or ablation"
+}

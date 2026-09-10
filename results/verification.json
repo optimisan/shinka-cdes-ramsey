@@ -1,0 +1,23 @@
+{
+  "command": [
+    "/Users/piyush/Documents/Codex/2026-09-10/shinka-cdes-general/.venv/bin/python",
+    "-m",
+    "pytest",
+    "tests/test_cdes.py",
+    "tests/test_async_runner_recovery.py",
+    "tests/test_proposal_oversubscription.py",
+    "tests/test_edit_base.py",
+    "-q"
+  ],
+  "cwd": "shinka-cdes",
+  "returncode": 0,
+  "stdout": "........................................................................ [ 78%]\n....................                                                     [100%]\n92 passed in 1.97s\n",
+  "stderr": "",
+  "sha256": {
+    "shinka-cdes/shinka/cdes/controller.py": "067d4c21f3fb611e9ae82c7c6b3d2d1efb315b6e698f4fb58bd6c93b5bf21761",
+    "shinka-cdes/shinka/cdes/__init__.py": "5da67561f6c4493d22552be3cf423acd6390658ac3e232977c10238103ecd36e",
+    "shinka-cdes/shinka/cdes/symbolic.py": "6bbe8b367d3c5d226ddd10da4e8a68b44854dc3a3542619f229e23562f7ef9a2",
+    "shinka-cdes/shinka/core/config.py": "055ad4ed78be835f517533b65f15b42e0c29b8e9a3f48ed5899d220592842c43",
+    "shinka-cdes/shinka/core/async_runner.py": "74daa30b127a8e65a9864cf8bf0633c9098ee13a83517a9c485ba81d771248d6"
+  }
+}

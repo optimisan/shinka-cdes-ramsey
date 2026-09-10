@@ -3454,7 +3454,9 @@ class ShinkaEvolveRunner:
             for patch_attempt in range(self.evo_config.max_patch_attempts):
                 # CDES shares this boundary with normal mutation, including fixes.
                 from shinka.cdes.controller import query_with_cdes
-                response = await query_with_cdes(self,
+                response = await query_with_cdes(
+                    self,
+                    cdes_llm_kwargs=llm_kwargs,
                     msg=patch_msg,
                     system_msg=patch_sys,
                     msg_history=msg_history,
@@ -3681,7 +3683,9 @@ class ShinkaEvolveRunner:
                 # Query LLM for patch
                 # Disabled by default. No change to the upstream query protocol.
                 from shinka.cdes.controller import query_with_cdes
-                response = await query_with_cdes(self,
+                response = await query_with_cdes(
+                    self,
+                    cdes_llm_kwargs=llm_kwargs,
                     msg=patch_msg,
                     system_msg=patch_sys,
                     msg_history=msg_history,

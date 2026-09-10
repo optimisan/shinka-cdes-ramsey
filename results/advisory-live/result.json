@@ -1,0 +1,28 @@
+{
+  "mode": "live",
+  "correct": true,
+  "error": "",
+  "seed_score": 0.10452066243703832,
+  "candidate_score": 0.8706617421909244,
+  "metrics": {
+    "combined_score": 0.8706617421909244,
+    "public": {
+      "score": 0.8706617421909244,
+      "mean_abs_error": 0.00805191782231355,
+      "rmse": 0.018332764098801864,
+      "max_abs_error": 0.07522061590362362
+    },
+    "private": {
+      "num_points": 161
+    }
+  },
+  "trace": [
+    {
+      "round": 0,
+      "decision": "continue",
+      "blocks": 1
+    }
+  ],
+  "cost": 0.00069586,
+  "model": "qwen/qwen3-coder"
+}

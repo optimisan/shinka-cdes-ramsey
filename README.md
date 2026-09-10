@@ -39,7 +39,7 @@ This fetches the three top-level submodules. SkyDiscover has its own optional ne
 
 Start with Shinka for the existing Slurm-based CDES workflow. Use OpenEvolve as a diversity-search and staged-evaluation comparison. Use EvoX when the research question includes changing the search strategy itself.
 
-This is an engineering assessment from inspected code, not a benchmark ranking. No framework dependencies were installed, no LLM calls were made, and no optimization experiments were run for this comparison.
+This comparison is an engineering assessment from inspected code, not a benchmark ranking. It originally involved no model calls. The later CDES extension below has separately recorded tests and live smoke runs.
 
 **Compatibility warning**
 
@@ -52,3 +52,13 @@ submodules remain unchanged. CDES adds opt-in blockwise generation,
 LLM-ConflictAnalysis, a contract-scoped certificate database, and suffix
 backtracking. See [implementation and dummy example](docs/CDES_IMPLEMENTATION.md).
 Original Shinka defaults remain unchanged. No API credential is committed.
+
+The optional symbolic checker learns reusable forbidden syntax patterns within
+a task-supplied grammar. It can block a proposal despite LLM approval. It is
+not token-level constrained decoding or a proof of numerical equivalence.
+
+Verified on the sine example with 92 targeted local tests, successful Fir
+Slurm job, and actual Shinka live smoke runs in advisory and enforced modes.
+See [advisory code and results](results/shinka-advisory-live/summary.json),
+[enforced code and results](results/shinka-enforced-live/summary.json), and
+[Fir backtracking trace](results/fir/fir-enforced/result.json).
