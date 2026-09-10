@@ -45,6 +45,10 @@ This is an engineering assessment from inspected code, not a benchmark ranking. 
 
 SkyDiscover's external Shinka adapter targets an older runner API. Its OpenEvolve adapter also assigns a differently named diff setting. The three freshly pinned versions should not be treated as a tested, plug-and-play unified installation. Details and reproducing checks are in the comparison and audit.
 
-## Scope
+## CDES extension
 
-The current deliverable is source acquisition and analysis. No CDES implementation, formal verifier, cluster configuration, API credential, private experiment result, or prior paper was copied into this project.
+`shinka-cdes/` is the editable complete Shinka copy. The original upstream
+submodules remain unchanged. CDES adds opt-in blockwise generation,
+LLM-ConflictAnalysis, a contract-scoped certificate database, and suffix
+backtracking. See [implementation and dummy example](docs/CDES_IMPLEMENTATION.md).
+Original Shinka defaults remain unchanged. No API credential is committed.

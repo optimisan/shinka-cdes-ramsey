@@ -18,6 +18,11 @@ FOLDER_PREFIX = "gen"
 
 @dataclass
 class EvolutionConfig:
+    # CDES is opt-in. Full Python rewrites use a bounded block/review loop.
+    # The contract scopes the certificate sidecar, not a claim of formal proof.
+    cdes_enabled: bool = False
+    cdes_contract: str = ""
+    cdes_max_rounds: int = 8
     task_sys_msg: Optional[str] = DEFAULT_TASK_SYS_MSG
     patch_types: List[str] = field(default_factory=default_patch_types)
     patch_type_probs: List[float] = field(default_factory=default_patch_type_probs)

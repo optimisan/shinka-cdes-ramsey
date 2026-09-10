@@ -223,3 +223,6 @@ __marimo__/
 .DS_Store
 outputs/
 runs/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

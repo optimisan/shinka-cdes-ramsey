@@ -3452,13 +3452,18 @@ class ShinkaEvolveRunner:
                 self.llm_selection.update_submitted(model_name)
 
             for patch_attempt in range(self.evo_config.max_patch_attempts):
-                response = await self.llm.query(
+                # CDES shares this boundary with normal mutation, including fixes.
+                from shinka.cdes.controller import query_with_cdes
+                response = await query_with_cdes(self,
                     msg=patch_msg,
                     system_msg=patch_sys,
                     msg_history=msg_history,
                     model_sample_probs=model_sample_probs,
                     model_posterior=model_posterior,
                 )
+
+                # Exhausted CDES generations can be empty but still incur API cost.
+                total_costs += (response.cost or 0.0) if response else 0.0
 
                 if not response or not response.content:
                     error_str = "LLM response content was None."
@@ -3482,8 +3487,6 @@ class ShinkaEvolveRunner:
                         continue
                     else:
                         break
-
-                total_costs += response.cost if response.cost else 0.0
 
                 patch_name = extract_between(
                     response.content, "<NAME>", "</NAME>", False
@@ -3676,13 +3679,18 @@ class ShinkaEvolveRunner:
 
             for patch_attempt in range(self.evo_config.max_patch_attempts):
                 # Query LLM for patch
-                response = await self.llm.query(
+                # Disabled by default. No change to the upstream query protocol.
+                from shinka.cdes.controller import query_with_cdes
+                response = await query_with_cdes(self,
                     msg=patch_msg,
                     system_msg=patch_sys,
                     msg_history=msg_history,
                     model_sample_probs=model_sample_probs,
                     model_posterior=model_posterior,
                 )
+
+                # Include all block and analyzer calls, even for an empty result.
+                total_costs += (response.cost or 0.0) if response else 0.0
 
                 if not response or not response.content:
                     error_str = "LLM response content was None."
@@ -3707,8 +3715,6 @@ class ShinkaEvolveRunner:
                         continue
                     else:
                         break
-
-                total_costs += response.cost if response.cost else 0.0
 
                 # Extract patch name and description from LLM response
                 patch_name = extract_between(
@@ -4411,6 +4417,10 @@ class ShinkaEvolveRunner:
                     program,
                     verbose=self.verbose,
                 )
+
+            # Keep failed evaluation evidence outside the selectable program archive.
+            from shinka.cdes.controller import record_evaluation
+            record_evaluation(self, program)
 
             system_prompt_id = None
             if job.meta_patch_data:
