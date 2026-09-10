@@ -1,0 +1,88 @@
+{
+  "audit_type": "static source checks only",
+  "reviewed_on": "2026-09-10",
+  "repositories": [
+    {
+      "name": "shinkaevolve",
+      "commit": "9912af12d423504b8d580f4179fd15f5f88b8c50",
+      "matches_lock": true,
+      "working_tree_clean": true
+    },
+    {
+      "name": "openevolve",
+      "commit": "411fb59c886c18704caaffb611e17cf9e7d824d2",
+      "matches_lock": true,
+      "working_tree_clean": true
+    },
+    {
+      "name": "skydiscover",
+      "commit": "700711ec4c37d0be677456f66d38461310c0bcf8",
+      "matches_lock": true,
+      "working_tree_clean": true
+    }
+  ],
+  "implementation_anchors": {
+    "shinka_async_runner": {
+      "file": "upstream/shinkaevolve/shinka/core/async_runner.py",
+      "symbol": "ShinkaEvolveRunner",
+      "present": true
+    },
+    "shinka_bandit": {
+      "file": "upstream/shinkaevolve/shinka/llm/prioritization.py",
+      "symbol": "AsymmetricUCB",
+      "present": true
+    },
+    "shinka_prompt_evolution": {
+      "file": "upstream/shinkaevolve/shinka/core/prompt_evolver.py",
+      "symbol": "SystemPromptEvolver",
+      "present": true
+    },
+    "shinka_correctness_output": {
+      "file": "upstream/shinkaevolve/shinka/core/wrap_eval.py",
+      "symbol": "save_json_results",
+      "present": true
+    },
+    "openevolve_database": {
+      "file": "upstream/openevolve/openevolve/database.py",
+      "symbol": "ProgramDatabase",
+      "present": true
+    },
+    "openevolve_model_pool": {
+      "file": "upstream/openevolve/openevolve/llm/ensemble.py",
+      "symbol": "LLMEnsemble",
+      "present": true
+    },
+    "openevolve_evaluator": {
+      "file": "upstream/openevolve/openevolve/evaluator.py",
+      "symbol": "Evaluator",
+      "present": true
+    },
+    "evox_controller": {
+      "file": "upstream/skydiscover/skydiscover/search/evox/controller.py",
+      "symbol": "CoEvolutionController",
+      "present": true
+    },
+    "evox_strategy_validator": {
+      "file": "upstream/skydiscover/skydiscover/search/evox/database/search_strategy_evaluator.py",
+      "symbol": "evaluate",
+      "present": true
+    },
+    "evox_seed_strategy": {
+      "file": "upstream/skydiscover/skydiscover/search/evox/database/initial_search_strategy.py",
+      "symbol": "EvolvedProgramDatabase",
+      "present": true
+    },
+    "evox_strategy_scorer": {
+      "file": "upstream/skydiscover/skydiscover/search/evox/utils/search_scorer.py",
+      "symbol": "LogWindowScorer",
+      "present": true
+    }
+  },
+  "compatibility_findings": {
+    "skydiscover_imports_missing_shinka_runner_module": true,
+    "skydiscover_imports_missing_shinka_runner_export": true,
+    "skydiscover_openevolve_diff_setting_name_mismatch": true
+  },
+  "framework_runtime_tested": false,
+  "llm_calls_made": 0
+}

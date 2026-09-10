@@ -216,3 +216,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local research runs and credentials
+.env.*
+!.env.example
+.DS_Store
+outputs/
+runs/

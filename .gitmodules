@@ -1,0 +1,9 @@
+[submodule "upstream/shinkaevolve"]
+	path = upstream/shinkaevolve
+	url = https://github.com/SakanaAI/ShinkaEvolve.git
+[submodule "upstream/openevolve"]
+	path = upstream/openevolve
+	url = https://github.com/algorithmicsuperintelligence/openevolve.git
+[submodule "upstream/skydiscover"]
+	path = upstream/skydiscover
+	url = https://github.com/skydiscover-ai/skydiscover.git

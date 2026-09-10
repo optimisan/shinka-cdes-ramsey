@@ -1,0 +1,26 @@
+{
+  "reviewed_on": "2026-09-10",
+  "repositories": [
+    {
+      "name": "shinkaevolve",
+      "path": "upstream/shinkaevolve",
+      "url": "https://github.com/SakanaAI/ShinkaEvolve.git",
+      "commit": "9912af12d423504b8d580f4179fd15f5f88b8c50",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "openevolve",
+      "path": "upstream/openevolve",
+      "url": "https://github.com/algorithmicsuperintelligence/openevolve.git",
+      "commit": "411fb59c886c18704caaffb611e17cf9e7d824d2",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "skydiscover",
+      "path": "upstream/skydiscover",
+      "url": "https://github.com/skydiscover-ai/skydiscover.git",
+      "commit": "700711ec4c37d0be677456f66d38461310c0bcf8",
+      "license": "Apache-2.0"
+    }
+  ]
+}
