@@ -61,7 +61,8 @@ The job receives a candidate path and result directory. The evaluation helper wr
 
 [Result contract](https://github.com/SakanaAI/ShinkaEvolve/blob/9912af12d423504b8d580f4179fd15f5f88b8c50/shinka/core/wrap_eval.py#L81), [Job configuration](https://github.com/SakanaAI/ShinkaEvolve/blob/9912af12d423504b8d580f4179fd15f5f88b8c50/shinka/launch/scheduler.py#L58), [Slurm submission](https://github.com/SakanaAI/ShinkaEvolve/blob/9912af12d423504b8d580f4179fd15f5f88b8c50/shinka/launch/slurm.py#L281).
 
-**Fit for us**  
+**Fit for us**
+
 The most direct foundation for the existing cluster workflow. Extend the proposal/controller boundary for certificate restrictions and keep physics checks in a separately trusted evaluator.
 
 ## 2. OpenEvolve
@@ -92,7 +93,8 @@ Failures can produce stderr, traceback, timeout, and stage artifacts. Those arti
 
 [Weighted model pool](https://github.com/algorithmicsuperintelligence/openevolve/blob/411fb59c886c18704caaffb611e17cf9e7d824d2/openevolve/llm/ensemble.py#L37), [Evaluator capabilities and unimplemented fields](https://github.com/algorithmicsuperintelligence/openevolve/blob/411fb59c886c18704caaffb611e17cf9e7d824d2/openevolve/config.py#L373), [Process-based execution](https://github.com/algorithmicsuperintelligence/openevolve/blob/411fb59c886c18704caaffb611e17cf9e7d824d2/openevolve/process_parallel.py#L1).
 
-**Fit for us**  
+**Fit for us**
+
 A useful baseline for checking whether certificate control improves on a strong population search with staged tests and failure feedback. Also useful when we want different implementation families rather than small variations of the fastest candidate.
 
 ## 3. EvoX inside SkyDiscover
@@ -132,7 +134,8 @@ Other algorithms, including AdaEvolve, are separate choices in the repository. D
 
 [Container evaluator and train/test modes](https://github.com/skydiscover-ai/skydiscover/blob/700711ec4c37d0be677456f66d38461310c0bcf8/skydiscover/evaluation/container_evaluator.py#L19), [Agentic generator](https://github.com/skydiscover-ai/skydiscover/blob/700711ec4c37d0be677456f66d38461310c0bcf8/skydiscover/llm/agentic_generator.py#L1), [Algorithm registration](https://github.com/skydiscover-ai/skydiscover/blob/700711ec4c37d0be677456f66d38461310c0bcf8/skydiscover/search/route.py#L58).
 
-**Fit for us**  
+**Fit for us**
+
 The most relevant of these three for studying whether the search procedure itself should evolve. It also increases the trusted-code boundary. Certificate soundness and final acceptance should not become editable parts of the evolved strategy.
 
 ## A small example in plain words
