@@ -1,0 +1,64 @@
+# Evolving Ramsey SEARCH ALGORITHMS with shinka-cdes.
+# One evaluation = ~20 instances, each in its own process with a CPU budget
+# (3s / 8s / 20s by tier, 12s held-out), run RAMSEY_EVAL_WORKERS at a time (default 4).
+# Expect ~1.5-2.5 min wall per evaluation on 4 cores.
+eval_time_limit: "00:15:00"
+max_evaluation_jobs: 2      # x RAMSEY_EVAL_WORKERS should not exceed your core count
+max_proposal_jobs: 2
+max_db_workers: 2
+
+db_config:
+  num_islands: 2
+  archive_size: 40
+  elite_selection_ratio: 0.3
+  num_archive_inspirations: 2
+  num_top_k_inspirations: 2
+  migration_interval: 10
+  migration_rate: 0.1
+  island_elitism: true
+  enforce_island_separation: true
+  parent_selection_strategy: weighted
+  parent_selection_lambda: 10
+  archive_selection_strategy: crowding
+  island_selection_strategy: equal
+  archive_criteria:
+    combined_score: 1.0
+    loc: -0.1               # solvers legitimately grow; penalise length only lightly
+
+evo_config:
+  cdes_enabled: true
+  cdes_contract: ""         # filled in by run_evo.py
+  cdes_max_rounds: 6
+  cdes_symbolic: ""
+
+  patch_types: [full]        # as in the original CDES config (blockwise generation emits whole programs)
+  patch_type_probs: [1.0]
+  num_generations: 60
+  max_api_costs: 5.0
+  max_patch_resamples: 2
+  max_patch_attempts: 2
+  max_novelty_attempts: 1
+
+  job_type: local
+  language: python
+  llm_models:
+    - "openrouter/deepseek/deepseek-v4-pro-0813"
+    # - "openrouter/openai/gpt-6-luna"
+  llm_kwargs:
+    temperatures: [0.0, 0.5, 0.8]
+    reasoning_efforts: [medium]
+    max_tokens: 65535
+
+  embedding_model: openrouter/openai/text-embedding-3-small
+  code_embed_sim_threshold: 0.99
+  novelty_llm_models:
+    - "openrouter/deepseek/deepseek-v4-pro-0813"
+  novelty_llm_kwargs:
+    temperatures: [0.0]
+
+  init_program_path: initial.py
+  results_dir: results/results_ramsey_solver_cdes
+  use_text_feedback: true   # required: per-instance conflict feedback lives in metrics["text_feedback"]
+
+  meta_rec_interval: 10
+  evolve_prompts: true
