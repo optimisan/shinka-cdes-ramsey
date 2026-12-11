@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Searching for Ramsey graphs with evolution and SAT: a study guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], tags: 'ams' },
+    options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'code'] }
+  };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<script defer src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+<style>
+  :root {
+    --ink: #1d2430;
+    --muted: #5b6575;
+    --rule: #dfe3ea;
+    --paper: #fcfcfa;
+    --accent: #2f5d9e;
+    --accent-soft: #e9f0fa;
+    --def: #2f5d9e;
+    --ex: #2e7d5b;
+    --code: #7a4fa3;
+    --warn: #b5651d;
+    --idea: #a23b72;
+    --edge: #2f5d9e;
+    --bad: #c0392b;
+    --good: #2e7d5b;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: "Source Serif 4", Georgia, serif; font-size: 18px; line-height: 1.65;
+  }
+  .layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); }
+  nav#toc {
+    position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 28px 18px 40px 22px;
+    border-right: 1px solid var(--rule); background: #f6f7f4;
+    font-family: Inter, system-ui, sans-serif; font-size: 13.5px; line-height: 1.45;
+  }
+  nav#toc .toc-title { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  nav#toc ol { list-style: none; padding-left: 0; margin: 0; }
+  nav#toc ol ol { padding-left: 14px; margin: 2px 0 6px; }
+  nav#toc li { margin: 3px 0; }
+  nav#toc a { color: var(--ink); text-decoration: none; }
+  nav#toc a:hover { color: var(--accent); }
+  nav#toc li.part > a { font-weight: 700; color: var(--accent); display: block; margin-top: 12px; }
+  main { max-width: 860px; padding: 40px 48px 120px; margin: 0 auto; }
+  header.title h1 { font-size: 2.3rem; line-height: 1.2; margin: 0 0 10px; }
+  header.title .sub { color: var(--muted); font-size: 1.05rem; }
+  h1, h2, h3, h4 { font-family: Inter, system-ui, sans-serif; color: #141a24; }
+  h1.part { font-size: 1.15rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent);
+            border-top: 3px solid var(--accent); padding-top: 14px; margin-top: 80px; }
+  h2 { font-size: 1.55rem; margin-top: 56px; border-bottom: 1px solid var(--rule); padding-bottom: 6px; }
+  h3 { font-size: 1.2rem; margin-top: 36px; }
+  h4 { font-size: 1.02rem; margin-top: 26px; }
+  p { margin: 0 0 1em; }
+  a { color: var(--accent); }
+  code, kbd, .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .84em; }
+  :not(pre) > code { background: #eef0f3; padding: 1px 5px; border-radius: 4px; }
+  pre { background: #f4f5f7; border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 15px; line-height: 1.5; }
+  pre code.hljs { background: transparent; padding: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 1em 0 1.4em; font-size: .9rem; font-family: Inter, system-ui, sans-serif; }
+  th, td { border-bottom: 1px solid var(--rule); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #f1f3f6; font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .box { border-left: 4px solid var(--def); background: #f3f6fb; padding: 12px 16px 4px; margin: 1.3em 0; border-radius: 0 6px 6px 0; }
+  .box > .tag { font-family: Inter, sans-serif; font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; margin-bottom: 4px; }
+  .box.def { border-color: var(--def); background: #f2f6fc; } .box.def > .tag { color: var(--def); }
+  .box.ex { border-color: var(--ex); background: #f1f8f4; } .box.ex > .tag { color: var(--ex); }
+  .box.code { border-color: var(--code); background: #f7f3fb; } .box.code > .tag { color: var(--code); }
+  .box.warn { border-color: var(--warn); background: #fcf5ee; } .box.warn > .tag { color: var(--warn); }
+  .box.idea { border-color: var(--idea); background: #fbf2f6; } .box.idea > .tag { color: var(--idea); }
+  .box.thm { border-color: #444; background: #f5f5f3; } .box.thm > .tag { color: #333; }
+  figure { margin: 1.8em 0; text-align: center; }
+  figure svg, figure canvas { max-width: 100%; height: auto; }
+  figcaption { font-size: .88rem; color: var(--muted); text-align: left; margin-top: 8px; font-family: Inter, sans-serif; line-height: 1.5; }
+  figcaption b { color: var(--ink); }
+  .row { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; align-items: flex-start; }
+  .algo { border: 1px solid #c9cfd9; border-radius: 6px; margin: 1.4em 0; background: #fff; font-size: 16px; }
+  .algo .algo-title { font-family: Inter, sans-serif; font-weight: 700; font-size: 14px; padding: 7px 12px; border-bottom: 1px solid #c9cfd9; background: #f1f3f6; border-radius: 6px 6px 0 0; }
+  .algo ol { margin: 8px 0; padding-left: 44px; font-family: "Source Serif 4", serif; line-height: 1.55; }
+  .algo li { padding-left: 4px; }
+  .algo li::marker { color: #9aa3b1; font-size: .8em; font-family: Inter, sans-serif; }
+  .algo .kw { font-weight: 700; }
+  .algo .cm { color: #6b7685; font-style: italic; }
+  .i1 { margin-left: 1.4em; } .i2 { margin-left: 2.8em; } .i3 { margin-left: 4.2em; } .i4 { margin-left: 5.6em; }
+  .tl { display: grid; grid-template-columns: 1fr; gap: 0; margin: 1.6em 0; position: relative; }
+  .tl .stage { position: relative; padding: 10px 14px 10px 46px; border-left: 3px solid var(--rule); margin-left: 16px; }
+  .tl .stage::before { content: attr(data-n); position: absolute; left: -17px; top: 10px; width: 30px; height: 30px; border-radius: 50%;
+    background: var(--accent); color: #fff; font: 700 14px Inter, sans-serif; display: flex; align-items: center; justify-content: center; }
+  .tl .stage.now::before { background: var(--idea); }
+  .tl .stage h4 { margin: 4px 0 4px; }
+  .tl .stage p { font-size: .95rem; margin-bottom: .4em; }
+  .pill { display: inline-block; font: 600 11px Inter, sans-serif; padding: 2px 8px; border-radius: 10px; background: #e8ebf0; color: #333; margin-right: 4px; }
+  .pill.fail { background: #f8e1dd; color: #8e2b1f; } .pill.ok { background: #dff1e7; color: #1f5f3f; }
+  .pill.pend { background: #fdf0d9; color: #7d5410; } .pill.live { background: #f6dceb; color: #7f2457; }
+  .bounds td, .bounds th { text-align: center; padding: 4px 3px; font-size: 13px; }
+  .bounds td.b { background: #cfe5f2; } .bounds td.y { background: #fbf3a6; } .bounds td.g { background: #bfe9b8; }
+  .bounds td.target { outline: 2px solid var(--idea); outline-offset: -2px; font-weight: 700; }
+  .explorer { border: 1px solid var(--rule); border-radius: 8px; padding: 14px; background: #fff; font-family: Inter, sans-serif; font-size: 14px; text-align: left; }
+  .explorer .controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-bottom: 8px; }
+  .explorer button.d { font: 600 13px "JetBrains Mono", monospace; border: 1px solid #b9c2cf; background: #fff; border-radius: 4px; padding: 3px 8px; cursor: pointer; }
+  .explorer button.d.on { background: var(--edge); color: #fff; border-color: var(--edge); }
+  .explorer button.preset { font: 600 12px Inter, sans-serif; border: 1px solid #b9c2cf; background: #f4f6f9; border-radius: 4px; padding: 4px 8px; cursor: pointer; }
+  .explorer select, .explorer input { font: 13px Inter, sans-serif; }
+  .explorer .stats { font-family: "JetBrains Mono", monospace; font-size: 13px; line-height: 1.6; }
+  .explorer .verdict { font-weight: 700; }
+  .smallcaps { font-variant: small-caps; letter-spacing: .02em; }
+  .muted { color: var(--muted); }
+  .kbd-file { font-family: "JetBrains Mono", monospace; font-size: .82em; }
+  dl.gloss dt { font-family: Inter, sans-serif; font-weight: 700; margin-top: 14px; }
+  dl.gloss dd { margin-left: 18px; }
+  .twocol { columns: 2; column-gap: 36px; }
+  @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } nav#toc { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--rule); } main { padding: 24px 18px 80px; } .twocol { columns: 1; } }
+  @media print { nav#toc { display: none; } .layout { display: block; } }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav id="toc"><div class="toc-title">Contents</div><ol id="toc-list"></ol></nav>
+<main>
+
+<header class="title">
+  <h1>Searching for Ramsey graphs with evolution and SAT</h1>
+  <div class="sub">A study guide to the <span class="kbd-file">shinka-cdes/examples/ramsey_search</span> project: the problem, the published history, the project's own history, and the machinery in the code.</div>
+  <div class="sub" style="margin-top:6px">Status as of 10 December 2026.</div>
+</header>
+
+<h2 id="preface">How to read this guide</h2>
+
+<p>This guide is written for a reader who wants to study the project in detail and then contribute to it. It assumes some programming experience and a little discrete mathematics. It does not assume any knowledge of Ramsey theory, SAT solvers or LLM-driven program evolution. Every term that appears in the code is built up from scratch before it is used.</p>
+
+<p>The guide has five parts. Part I defines the mathematical problem and explains why it is hard. Part II tells the story of how people have attacked it, from the 1930s to the AlphaEvolve paper of 2026. Part III explains the basic machinery that the code relies on: bitmask graphs, clique counting, violated sets, flip deltas, circulant graphs, the circulant energy and the compiled kernel. Part IV tells the history of this project in order, from the first attempt to evolve one search program per cell to the current design, in which a language model writes <em>subproblem generators</em> and a SAT solver searches each subproblem exactly. Part V lists open directions, with pointers to where each one would start in the code. A glossary and a file map close the guide.</p>
+
+<p>Several figures are interactive. The circulant explorer in Part III lets you toggle the distances of a circulant graph and watch the clique and independent-set counts change. The adjacency-matrix figures can be re-randomised with a button. You can read the guide without them, but they make the definitions concrete.</p>
+
+<p>Links to source files are relative to this file and work when the guide is opened from a checkout of the repository. All results quoted here come from the files in <span class="kbd-file">results/</span> and from <a href="../shinka-cdes/examples/ramsey_search/REPORT.md">REPORT.md</a>.</p>
+
+<!-- ====================================================================== PART I -->
+<h1 class="part" id="part1">Part I. The problem</h1>
+
+<h2 id="s1">1. Graphs, cliques and independent sets</h2>
+
+<p>A <em>graph</em> \(G\) consists of a finite set of vertices and a set of edges. Each edge joins two distinct vertices. In this project the vertices are always the integers \(0, 1, \dots, n-1\), and the graph has no loops and no repeated edges. Two vertices joined by an edge are called <em>adjacent</em>, or <em>neighbours</em>. A pair of vertices that is not joined by an edge is called a <em>non-edge</em>. Every one of the \(\binom{n}{2}\) pairs of vertices is therefore either an edge or a non-edge.</p>
+
+<div class="box def"><div class="tag">Definition 1.1 (clique, independent set)</div>
+<p>A <em>clique</em> of size \(r\) in \(G\) is a set of \(r\) vertices in which every pair is an edge. We write \(K_r\) for a clique of size \(r\). An <em>independent set</em> of size \(s\) is a set of \(s\) vertices in which no pair is an edge. We write \(I_s\) for an independent set of size \(s\).</p>
+</div>
+
+<p>A triangle is a clique of size 3. Three vertices with no edges among them form an independent set of size 3. The <em>complement</em> \(\overline{G}\) of a graph \(G\) has the same vertices, and a pair is an edge of \(\overline{G}\) exactly when it is a non-edge of \(G\). An independent set in \(G\) is a clique in \(\overline{G}\). The code uses this fact everywhere: it counts independent sets by counting cliques in the complement.</p>
+
+<div class="box def"><div class="tag">Definition 1.2 (good graph)</div>
+<p>A graph is <em>\((r,s)\)-good</em> when it contains no \(K_r\) and no \(I_s\). An <em>\((r,s;n)\) graph</em> is an \((r,s)\)-good graph on \(n\) vertices. The code and this guide also call such a graph a <em>witness</em> or a <em>Ramsey graph</em> for the cell \((r,s)\).</p>
+</div>
+
+<p>A good graph must balance two opposite pressures. Adding edges tends to create cliques. Removing edges tends to create independent sets. A graph with very few edges has a large independent set, and a graph with very many edges has a large clique. A good graph has to sit in between, and for large \(n\) no graph can manage it at all. That last statement is Ramsey's theorem.</p>
+
+<figure>
+  <div class="row">
+    <svg id="fig-c5" width="260" height="250" viewBox="0 0 260 250"></svg>
+    <svg id="fig-c5c" width="260" height="250" viewBox="0 0 260 250"></svg>
+  </div>
+  <figcaption><b>Figure 1.</b> Left: the 5-cycle \(C_5\). Right: its complement, the pentagram. Neither graph contains a triangle. A triangle in the complement would be an independent set of size 3 in \(C_5\), so \(C_5\) has no \(K_3\) and no \(I_3\). It is a \((3,3;5)\) graph, and it proves that \(R(3,3) &gt; 5\).</figcaption>
+</figure>
+
+<h2 id="s2">2. Ramsey numbers</h2>
+
+<div class="box thm"><div class="tag">Theorem 2.1 (Ramsey, 1930)</div>
+<p>For all integers \(r, s \ge 1\) there is a smallest integer \(R(r,s)\) with the following property. Every graph on \(R(r,s)\) or more vertices contains a \(K_r\) or an \(I_s\).</p>
+</div>
+
+<p>The number \(R(r,s)\) is the <em>Ramsey number</em> of the pair \((r,s)\). Equivalently, \(R(r,s) - 1\) is the largest \(n\) for which an \((r,s;n)\) graph exists. The definition is symmetric: a graph is \((r,s)\)-good exactly when its complement is \((s,r)\)-good, so \(R(r,s) = R(s,r)\). By convention the project always writes the smaller number first.</p>
+
+<p>The smallest interesting case is \(R(3,3) = 6\). Figure 1 shows that five vertices are not enough to force a triangle or an independent triple. The following argument shows that six vertices are enough. Pick any vertex \(v\) in a graph on six vertices. The other five vertices split into neighbours and non-neighbours of \(v\), so one side has at least three vertices. Suppose \(v\) has three neighbours \(a, b, c\). If any pair among \(a, b, c\) is an edge, that pair and \(v\) form a triangle. If no pair is an edge, then \(a, b, c\) is an independent triple. The case of three non-neighbours is the same argument with the roles of edges and non-edges swapped.</p>
+
+<p>The same argument proves a general upper bound. It deserves attention because the project uses it later to derive degree bounds for every vertex.</p>
+
+<div class="box thm"><div class="tag">Lemma 2.2 (neighbourhood bound)</div>
+<p>Let \(G\) be an \((r,s;n)\) graph and let \(v\) be any vertex with degree \(\deg(v)\). The neighbourhood of \(v\) contains no \(K_{r-1}\), because such a clique together with \(v\) would be a \(K_r\). It also contains no \(I_s\). Therefore the neighbourhood is an \((r-1,s)\)-good graph, and
+\[ \deg(v) \le R(r-1,s) - 1. \]
+In the same way the non-neighbourhood of \(v\) has \(n-1-\deg(v)\) vertices and is \((r,s-1)\)-good, so
+\[ \deg(v) \ge n - R(r,s-1). \]
+Adding the two facts for any \(n\) gives the classical recursion \(R(r,s) \le R(r-1,s) + R(r,s-1)\).</p>
+</div>
+
+<div class="box ex"><div class="tag">Example 2.3</div>
+<p>For a \((4,6;36)\) graph, \(R(3,6) = 18\) and \(R(4,5) = 25\). Every vertex therefore has degree between \(36 - 25 = 11\) and \(18 - 1 = 17\). The function <code>degree_bounds</code> in <a href="../shinka-cdes/examples/ramsey_search/subproblem.py">subproblem.py</a> computes exactly these two numbers from a table of known values and upper bounds.</p>
+</div>
+
+<h3 id="s2-2">2.1 Lower bounds and upper bounds</h3>
+
+<p>Most Ramsey numbers are unknown. For each pair \((r,s)\) the literature records an interval \(L \le R(r,s) \le U\). The two ends of the interval need completely different kinds of evidence.</p>
+
+<p>A <em>lower bound</em> \(R(r,s) \ge L\) needs a single object. One \((r,s;L-1)\) graph proves that \(L-1\) vertices are not enough, so \(R(r,s) \ge L\). Anyone can check such a proof with a program that counts cliques. To raise the lower bound from \(L\) to \(L+1\), one must exhibit an \((r,s;L)\) graph.</p>
+
+<p>An <em>upper bound</em> \(R(r,s) \le U\) needs a proof that <em>every</em> graph on \(U\) vertices contains a \(K_r\) or an \(I_s\). Such proofs combine counting arguments with exhaustive computer searches that glue together catalogues of smaller good graphs. This project works only on lower bounds. Every result it aims for is a single graph that anyone can verify.</p>
+
+<div class="box def"><div class="tag">Vocabulary used in the code</div>
+<p>A <em>cell</em> is a pair \((r,s)\). The number \(L\) is the current best lower bound for the cell, stored in <code>SOTA_LOWER</code> in <a href="../shinka-cdes/examples/ramsey_search/evaluate.py">evaluate.py</a>. A good graph on \(L-1\) vertices is known. The <em>record size</em> of the cell is \(L-1\). A good graph on \(n = L\) vertices would be a new result. A <em>rung</em> is one size \(n\) on a ladder \(L-2, L-1, L\) that the evaluators climb. The last rung is the open one.</p>
+</div>
+
+<h3 id="s2-3">2.2 Two structural facts used everywhere</h3>
+
+<p><strong>Heredity.</strong> If \(G\) is \((r,s)\)-good, then every induced subgraph of \(G\) is \((r,s)\)-good. An induced subgraph keeps a subset of the vertices and all pairs among them. Deleting vertices cannot create a clique or an independent set, because any such set in the smaller graph is already present in the larger graph. This fact has two consequences that the code exploits repeatedly. First, one may search a structured graph on \(N \ge n\) vertices and then delete \(N-n\) vertices. Second, a good graph on \(n\) vertices can be shrunk to give good graphs on every smaller size. Rungs below the record are therefore always feasible.</p>
+
+<p><strong>Complement symmetry.</strong> Swapping edges and non-edges turns an \((r,s)\)-good graph into an \((s,r)\)-good graph. The code uses this to treat independent sets with the same routines as cliques.</p>
+
+<h2 id="s3">3. Why the problem is hard</h2>
+
+<p>A graph on \(n\) vertices is determined by choosing, for each of the \(\binom{n}{2}\) pairs, whether it is an edge. There are \(2^{\binom{n}{2}}\) such graphs. For \(n = 36\) that is \(2^{630}\), a number with 190 decimal digits. Symmetry reduces this only slightly: relabelling the vertices gives at most \(36! \approx 2^{138}\) copies of each graph. No search can enumerate this space.</p>
+
+<p>The constraints are also numerous. A graph on 36 vertices has \(\binom{36}{4} = 58{,}905\) four-vertex subsets, and each must not be a clique. It has \(\binom{36}{6} = 1{,}947{,}792\) six-vertex subsets, and each must not be independent. For the cell \((3,13)\) at \(n = 61\), the number of 13-vertex subsets is about \(6.6 \times 10^{12}\).</p>
+
+<p>Random graphs give a feel for the difficulty. In the random graph \(G(n,p)\) each pair is an edge independently with probability \(p\). The expected number of violations is
+\[ \mathbb{E}[\#K_r + \#I_s] = \binom{n}{r} p^{\binom{r}{2}} + \binom{n}{s} (1-p)^{\binom{s}{2}}. \]
+Erdős used this formula in 1947 with \(p = 1/2\) and \(r = s = k\). He observed that when \(\binom{n}{k} 2^{1-\binom{k}{2}} &lt; 1\), the expected number of violations is below one, so some graph has none. This gives \(R(k,k) &gt; 2^{k/2}\) for large \(k\). The argument proves existence without producing a graph. It is also far below the true values for the small cells that this project studies. The function <code>expected_violations</code> in <a href="../shinka-cdes/examples/ramsey_search/ramsey_core.py">ramsey_core.py</a> computes the formula with \(p = 1/2\). The first evaluator uses it to normalise partial credit, as explained in Section 20.3.</p>
+
+<p>At record sizes, good graphs are extremely rare. Local search methods reach graphs with a handful of violations and then stall. The last few violations are the hard part, because removing one violation by flipping a pair tends to create another one elsewhere. Much of this project's history is a series of attempts to get past that last stretch.</p>
+
+<h2 id="s4">4. The current frontier</h2>
+
+<p>The table below reproduces the lower bounds reported in the AlphaEvolve Ramsey paper (Table 1 of Nagda, Raghavan and Thakurta, 2026). Blue cells are known exactly: the lower bound matches the upper bound. Yellow cells are lower bounds that AlphaEvolve matched but did not beat. Green cells are lower bounds that AlphaEvolve improved. Empty cells are entries that the paper's table does not list. The four cells outlined in purple are the open cells that this project targets.</p>
+
+<figure>
+<table class="bounds" id="bounds-table"></table>
+<figcaption><b>Figure 2.</b> Lower bounds \(L\) with \(R(r,s) \ge L\), after Table 1 of the AlphaEvolve Ramsey paper. One correction applies: a 2026 preprint (arXiv 2608.18169) reports \(R(4,20) \ge 252\), above the 237 shown here. The project records 252 in <code>SOTA_LOWER</code>. Before claiming any new bound, check the current values in Radziszowski's dynamic survey <em>Small Ramsey Numbers</em>.</figcaption>
+</figure>
+
+<p>The project restricts itself to cells whose interesting sizes fit in 64 vertices, because its compiled kernel stores each adjacency row in one 64-bit word. Four such cells are open.</p>
+
+<table>
+<tr><th>Cell</th><th class="num">Lower bound \(L\)</th><th>Record graph on \(L-1\) vertices</th><th>Target</th><th>Note</th></tr>
+<tr><td>\(R(4,6)\)</td><td class="num">36</td><td>Exoo; 37 graphs on 35 vertices are published on McKay's data page</td><td>a \((4,6;36)\) graph</td><td>AlphaEvolve only matched this bound. The project's best-instrumented cell.</td></tr>
+<tr><td>\(R(3,10)\)</td><td class="num">40</td><td>Exoo (1989)</td><td>a \((3,10;40)\) graph</td><td>The best upper bound is 41, so a graph on 40 vertices would settle \(R(3,10) = 41\).</td></tr>
+<tr><td>\(R(3,11)\)</td><td class="num">47</td><td>known from the literature</td><td>a \((3,11;47)\) graph</td><td>No record graph is available locally.</td></tr>
+<tr><td>\(R(3,13)\)</td><td class="num">61</td><td>AlphaEvolve (2026), downloaded and verified</td><td>a \((3,13;61)\) graph</td><td>The newest record, so it has had the least follow-up.</td></tr>
+</table>
+
+<p>The upper bounds in <code>RAMSEY_UPPER</code> in <a href="../shinka-cdes/examples/ramsey_search/subproblem.py">subproblem.py</a> are older and looser than the newest published ones. For example, the table stores 42 for \(R(3,10)\). A looser upper bound is still a valid upper bound, so every degree bound derived from it remains correct. It is only weaker than it could be.</p>
+
+<!-- ====================================================================== PART II -->
+<h1 class="part" id="part2">Part II. What others have done</h1>
+
+<h2 id="s5">5. Constructions and the role of symmetry</h2>
+
+<p>Frank Ramsey proved his theorem in 1930 as a lemma in a paper on logic. Greenwood and Gleason computed the first exact values in 1955. Among them were \(R(3,3) = 6\), \(R(3,4) = 9\), \(R(3,5) = 14\) and \(R(4,4) = 18\). Their lower bounds came from algebraic graphs. For \(R(4,4) &gt; 17\) they used the graph on the integers modulo 17 in which two numbers are adjacent when their difference is a nonzero square modulo 17. This graph is now called the <em>Paley graph</em> of order 17. Its lower bound proof is a single graph with a large symmetry group.</p>
+
+<p>Later exact values needed heavy computation. Grinstead and Roberts settled \(R(3,9) = 36\) in 1982. McKay and Zhang settled \(R(3,8) = 28\) in 1992. McKay and Radziszowski settled \(R(4,5) = 25\) in 1995. These results all needed upper-bound proofs. Such proofs are exhaustive computer searches. Their lower bounds were again explicit graphs. Stanisław Radziszowski maintains the standard reference, the dynamic survey <em>Small Ramsey Numbers</em> in the Electronic Journal of Combinatorics. Every bound that this project compares against should be checked there.</p>
+
+<p>A pattern runs through the lower-bound literature. Record graphs at the frontier are rarely found by unstructured search. They are usually highly symmetric graphs, or small modifications of symmetric graphs. A symmetric graph is described by far fewer parameters than a general graph, so a search over symmetric graphs explores a much smaller space. Symmetry also makes checking cheaper. In a vertex-transitive graph every vertex looks the same, so a single vertex needs to be examined. Section 14 develops these ideas for circulant graphs.</p>
+
+<h2 id="s6">6. Exoo and Tatarevic (2015): circulants and circulant blocks</h2>
+
+<p>Geoffrey Exoo has found many of the record lower-bound graphs for small cells, including the \(R(4,6) \ge 36\) record. With Milos Tatarevic he published <em>New Lower Bounds for 28 Classical Ramsey Numbers</em> (Electronic Journal of Combinatorics 22(3), 2015, arXiv 1504.02403). The paper reports 28 new lower bounds for two-colour and three-colour Ramsey numbers. Its table of two-colour results labels each graph with the construction that produced it.</p>
+
+<ul>
+  <li><strong>Circulant.</strong> A circulant graph on \(\mathbb{Z}_N\), found by heuristic search over connection sets. Examples include \(R(5,11)\) raised from 171 to 174 and \(R(6,9)\) raised from 169 to 175.</li>
+  <li><strong>Circulant blocks.</strong> The vertex set is split into several blocks of equal size. The cyclic group acts on every block at once. The graph is determined by one connection set inside each block and one difference set between each pair of blocks. Examples include \(R(4,8)\) raised from 58 to 59 and \(R(4,11)\) raised from 98 to 102.</li>
+  <li><strong>Circulant minus.</strong> A circulant graph with some vertices removed. The \(R(5,10)\) bound started from a circulant colouring of \(K_{149}\).</li>
+</ul>
+
+<p>These three constructions are the direct ancestors of this project's structured searches. The block-circulant family of Section 16 is the "circulant blocks" construction. Keeping only the first \(n\) of \(N\) vertices is the "circulant minus" construction. Heuristic search over the parameters of these families is what the project's symmetric seed solver does, and exhaustive SAT search over the same parameters is what the project's SAT campaign does.</p>
+
+<h2 id="s7">7. AlphaEvolve and Ramsey numbers (2026)</h2>
+
+<p>The paper <em>Reinforced Generation of Combinatorial Structures: Ramsey Numbers</em> by Ansh Nagda, Prabhakar Raghavan and Abhradeep Thakurta (arXiv 2603.09172, first version March 2026) is the closest precedent for this project. It uses AlphaEvolve, an LLM-based system that mutates programs and keeps the ones that score well. The authors do not evolve graphs directly. They evolve <em>search programs</em>, and each program outputs a graph when it runs.</p>
+
+<h3 id="s7-1">7.1 Method</h3>
+
+<p>The authors run evolution separately for each cell. The initial program returns an empty graph. A program returns two graphs: a valid graph, and a larger "prospect" graph that may still contain violations. The valid graph scores its number of vertices. The score is doubled when the valid graph reaches the record size and quadrupled when it exceeds it. The prospect earns up to 0.5 extra points for having few violations, measured against the number expected in a random graph. This scoring rewards both progress on a size that is already solvable and closeness on the next size up. The project's first evaluator (Stage 0, Section 19) copied this scoring directly. The later evaluators keep its shape: a ladder of sizes, full credit for a witness, and a bounded near-miss credit for the open size.</p>
+
+<h3 id="s7-2">7.2 Results</h3>
+
+<p>The latest version of the paper reports improved lower bounds for nine cells: \(R(3,13)\) to 61, \(R(3,18)\) to 100, \(R(4,13)\) to 139, \(R(4,14)\) to 148, \(R(4,15)\) to 159, \(R(4,16)\) to 174, \(R(4,18)\) to 209, \(R(4,19)\) to 219 and \(R(4,20)\) to 237. It recovered the lower bound of every cell whose value is known exactly, and it matched the best known lower bound in many other cells, including \(R(4,6)\). Eight of the nine improvements are on 99 or more vertices.</p>
+
+<h3 id="s7-3">7.3 What the evolved programs do</h3>
+
+<p>The winning programs are published in the google-research GitHub repository under <span class="kbd-file">ramsey_number_bounds</span>. They start from symmetric graphs: circulant graphs, Paley graphs, or a Cayley graph built from cubic residues. They then add vertices and repair the result with tabu search or simulated annealing. The authors report that the programs are specialised to their cells and do not transfer between cells. The paper uses no SAT solver and does not state its compute budget or its number of LLM samples.</p>
+
+<div class="box idea"><div class="tag">What this project takes from the paper</div>
+<p>Three lessons shaped the later stages of the project. First, a per-cell search program is a reasonable unit of evolution. Second, the score should combine solved rungs with a near-miss signal at the open rung. Third, the starting points that work are symmetric families. A SAT solver can search such a family completely with shared variables, where a heuristic program only samples it. That observation motivates Stages 3 and 4 in Part IV.</p>
+</div>
+
+<h2 id="s8">8. Program evolution: ShinkaEvolve, EvoX and CDES</h2>
+
+<h3 id="s8-1">8.1 ShinkaEvolve</h3>
+
+<p>ShinkaEvolve (Lange, Imajuku and Cetin, arXiv 2509.19349, 2025) is an open-source framework in the AlphaEvolve family. A user supplies a seed program and an evaluator. The seed program marks the code that may change with the comments <code># EVOLVE-BLOCK-START</code> and <code># EVOLVE-BLOCK-END</code>. The evaluator runs a candidate and writes a <code>combined_score</code>, optional public metrics, and optional text feedback. One generation of ShinkaEvolve does the following.</p>
+
+<ol>
+  <li>A bandit algorithm chooses which LLM to ask. Models whose children improve on their parents are chosen more often.</li>
+  <li>The program database chooses a parent program, plus a few "inspiration" programs from an archive and from the top scorers. The database is split into islands that evolve separately and exchange programs from time to time.</li>
+  <li>The runner builds a prompt from the parent, the inspirations, the task description and the evaluator's text feedback, and asks the LLM for a change. The change is a diff, a full rewrite of the evolve block, or a crossover of two programs.</li>
+  <li>An embedding-based novelty check rejects children that are nearly identical to existing programs.</li>
+  <li>The evaluator scores the child, and the child enters the database.</li>
+</ol>
+
+<p>The ShinkaEvolve paper reports a record circle-packing result after about 150 samples. That number is a useful yardstick. A run of 18 children, like this project's frontier run, is far too short to count as a negative result.</p>
+
+<h3 id="s8-2">8.2 EvoX</h3>
+
+<p>EvoX (Liu and coauthors, arXiv 2602.23413, 2026; part of the SkyDiscover project) evolves the search strategy together with the solutions. The strategy decides how parents are selected and how past experience is combined into prompts. The paper reports that the adaptive strategy beats fixed strategies on most of about 200 tasks. The repository's <a href="COMPARISON.md">COMPARISON.md</a> compares ShinkaEvolve, OpenEvolve and EvoX at the code level.</p>
+
+<h3 id="s8-3">8.3 CDES</h3>
+
+<p>The repository's own extension of ShinkaEvolve is called CDES, for <em>conflict-driven evolutionary search</em>. The idea comes from CDCL SAT solvers. Section 22 explains them. A CDCL solver that reaches a contradiction learns a clause that explains it and jumps back to the decision that caused it. CDES transfers this idea to LLM code generation. The LLM writes the program in blocks. After each block an LLM reviewer checks the blocks so far against a task contract. When the reviewer finds a problem, the controller deletes the faulty suffix and asks for a continuation from the last good block. A SQLite <em>certificate database</em> records reviews, failures and failed evaluations, scoped by a hash of the contract. <a href="GUIDE.md">GUIDE.md</a> and <a href="CDES_IMPLEMENTATION.md">CDES_IMPLEMENTATION.md</a> describe it in full.</p>
+
+<p>Two observations about CDES matter for this project. First, in the Ramsey runs the LLM almost always wrote the whole program as a single block, so suffix backtracking rarely had anything to keep. Second, the reviewer's verdicts are opinions. In Stage 4 the project gains a second kind of certificate that is a mathematical fact: a SAT proof that a subproblem contains no good graph. The two kinds of certificate live in different SQLite files and should not be confused. Shinka's <span class="kbd-file">certificates.sqlite</span> holds CDES review records. The subproblem store <span class="kbd-file">certs.sqlite</span> holds SAT results.</p>
+
+<!-- ====================================================================== PART III -->
+<h1 class="part" id="part3">Part III. The machinery in the code</h1>
+
+<p>This part builds up the vocabulary that the code uses. Each section ends with a pointer to where the idea lives in the source. The trusted functions in <a href="../shinka-cdes/examples/ramsey_search/ramsey_core.py">ramsey_core.py</a> and <a href="../shinka-cdes/examples/ramsey_search/ramsey_kernel.c">ramsey_kernel.c</a> are never evolved. Every score in every stage is computed by them, so a buggy or dishonest evolved program cannot inflate its own score.</p>
+
+<h2 id="s9">9. Graphs as bitmask rows</h2>
+
+<p>The code stores a graph on \(n\) vertices as a list of \(n\) integers called <em>rows</em>. Bit \(v\) of <code>adj[u]</code> is 1 exactly when \(uv\) is an edge. Row \(u\) is therefore the neighbourhood of \(u\), written as a set of bits. Python integers have unlimited size, so the pure-Python code works for any \(n\). The C kernel uses one 64-bit unsigned word per row, so it works for \(n \le 64\).</p>
+
+<figure>
+<table style="width:auto;margin:0 auto;font-family:'JetBrains Mono',monospace;font-size:14px">
+<tr><th>vertex \(u\)</th><th>neighbours</th><th>bits 4 3 2 1 0</th><th class="num">integer <code>adj[u]</code></th></tr>
+<tr><td>0</td><td>1, 4</td><td>1 0 0 1 0</td><td class="num">18</td></tr>
+<tr><td>1</td><td>0, 2</td><td>0 0 1 0 1</td><td class="num">5</td></tr>
+<tr><td>2</td><td>1, 3</td><td>0 1 0 1 0</td><td class="num">10</td></tr>
+<tr><td>3</td><td>2, 4</td><td>1 0 1 0 0</td><td class="num">20</td></tr>
+<tr><td>4</td><td>3, 0</td><td>0 1 0 0 1</td><td class="num">9</td></tr>
+</table>
+<figcaption><b>Figure 3.</b> The 5-cycle of Figure 1 as bitmask rows. The complement row of \(u\) is the bitwise NOT of <code>adj[u]</code>, restricted to the \(n\) valid bits, with bit \(u\) cleared.</figcaption>
+</figure>
+
+<p>Bitmasks make set operations cheap. The common neighbourhood of \(u\) and \(v\) is <code>adj[u] &amp; adj[v]</code>. The size of a set is its population count, a single machine instruction in C (<code>__builtin_popcountll</code>) and the method <code>int.bit_count()</code> in Python. The lowest vertex in a set is found by counting trailing zero bits. Flipping the pair \(uv\) toggles one bit in each of two rows. Everything that follows is built from these few operations.</p>
+
+<h2 id="s10">10. Counting cliques</h2>
+
+<p>The basic question for any candidate graph is how many \(K_r\) and how many \(I_s\) it contains. Both questions reduce to counting \(k\)-cliques inside a vertex set, because independent sets are cliques of the complement. The function <code>count_cliques</code> in <span class="kbd-file">ramsey_core.py</span> and <code>count_k</code> in the C kernel implement the same recursion.</p>
+
+<div class="algo"><div class="algo-title">Algorithm 1. Count the \(k\)-cliques inside a candidate set (count_k)</div>
+<ol>
+<li><span class="kw">function</span> COUNT(\(A\), \(C\), \(k\), cap) <span class="cm">— \(A\) = rows, \(C\) = candidate vertex set as a bitmask</span></li>
+<li class="i1"><span class="kw">if</span> \(k = 0\) <span class="kw">then return</span> 1</li>
+<li class="i1"><span class="kw">if</span> \(|C| &lt; k\) <span class="kw">then return</span> 0</li>
+<li class="i1"><span class="kw">if</span> \(k = 1\) <span class="kw">then return</span> \(\min(|C|, \text{cap})\)</li>
+<li class="i1">total \(\leftarrow 0\)</li>
+<li class="i1"><span class="kw">while</span> \(C \ne \emptyset\)</li>
+<li class="i2">\(v \leftarrow\) lowest vertex of \(C\); remove \(v\) from \(C\)</li>
+<li class="i2">\(C' \leftarrow C \cap A[v]\) <span class="cm">— later vertices adjacent to \(v\)</span></li>
+<li class="i2"><span class="kw">if</span> \(|C'| \ge k-1\) <span class="kw">then</span> total \(\leftarrow\) total + COUNT(\(A\), \(C'\), \(k-1\), cap − total)</li>
+<li class="i2"><span class="kw">if</span> total \(\ge\) cap <span class="kw">then return</span> cap</li>
+<li class="i1"><span class="kw">return</span> total</li>
+</ol></div>
+
+<p>The algorithm picks the lowest vertex \(v\) of the candidate set and counts the cliques that contain \(v\) as their lowest member. Those cliques consist of \(v\) and a \((k-1)\)-clique among the later candidates adjacent to \(v\). Removing \(v\) from \(C\) before moving on guarantees that each clique is counted exactly once, from its lowest vertex. The test \(|C'| \ge k-1\) prunes branches that cannot contain enough vertices. The C version has one more shortcut: for \(k = 2\) it counts edges directly with one popcount per vertex.</p>
+
+<p>The <em>cap</em> stops the count early. Most callers only need to know whether there are zero violations, few, or many. A cap of 1 turns the counter into an existence test. Counts reported in feedback are often capped at a few thousand. The whole-graph count of violations is then
+\[ \text{viol}(G) = \text{COUNT}(\text{adj}, V, r, \text{cap}) + \text{COUNT}(\overline{\text{adj}}, V, s, \text{cap}). \]
+This is <code>ramsey_core.violations</code> in Python and <code>rk_count</code> in C.</p>
+
+<h2 id="s11">11. The SAT view: violations are falsified clauses</h2>
+
+<p>Give each pair \(uv\) a Boolean variable \(x_{uv}\) that is true when \(uv\) is an edge. A graph is an assignment of these \(\binom{n}{2}\) variables. The requirement "no \(K_r\)" becomes one constraint for each set \(S\) of \(r\) vertices: not all pairs in \(S\) are edges. The requirement "no \(I_s\)" becomes one constraint for each set \(T\) of \(s\) vertices: not all pairs in \(T\) are non-edges. In clause form these are
+\[ \bigvee_{\{u,v\} \subset S} \neg x_{uv} \quad \text{for every } |S| = r, \qquad\qquad \bigvee_{\{u,v\} \subset T} x_{uv} \quad \text{for every } |T| = s. \]
+A clause is a disjunction ("or") of literals. A literal is a variable or its negation. The first kind of clause has \(\binom{r}{2}\) negative literals and the second kind has \(\binom{s}{2}\) positive literals. An \((r,s;n)\) graph is exactly an assignment that satisfies all these clauses at once.</p>
+
+<div class="box def"><div class="tag">Definition 11.1 (violation)</div>
+<p>A <em>violation</em> of a candidate graph is a vertex set that breaks one of the constraints: an \(r\)-set that is a clique, or an \(s\)-set that is independent. In SAT language a violation is a <em>falsified clause</em>. The <em>violation count</em> of a graph is the number of its violations, \(\#K_r + \#I_s\).</p>
+</div>
+
+<figure>
+  <svg id="fig-clause" width="560" height="270" viewBox="0 0 560 270"></svg>
+  <figcaption><b>Figure 4.</b> A graph on 6 vertices viewed as a candidate for \(R(3,3)\). The red triangle \(\{0,2,4\}\) is a violated \(K_3\). It falsifies the clause \(\neg x_{02} \vee \neg x_{04} \vee \neg x_{24}\). The orange dashed triple \(\{1,3,5\}\) is a violated \(I_3\). It falsifies the clause \(x_{13} \vee x_{15} \vee x_{35}\). By Theorem 2.1 every graph on 6 vertices has at least one such violation.</figcaption>
+</figure>
+
+<p>This view connects the problem to two families of algorithms. Local search algorithms from SAT solving (WalkSAT, min-conflicts, clause weighting) repeatedly pick a falsified clause and flip one of its variables. Complete SAT solvers (CDCL) search the whole assignment space with clause learning and either find a satisfying assignment or prove that none exists. The project has used both, in that order.</p>
+
+<h2 id="s12">12. Violated set search</h2>
+
+<p>A local search does not need the full count of violations at every step. It needs one violation to repair. The kernel function <code>rk_find</code> searches for a single \(k\)-clique in the graph or in its complement. It explores vertices in a random order generated from a seed, so that repeated calls return different violations and the search does not fixate on one region of the graph.</p>
+
+<div class="algo"><div class="algo-title">Algorithm 2. Find one \(k\)-clique in a random order (find_k)</div>
+<ol>
+<li><span class="kw">function</span> FIND(\(A\), \(C\), \(k\), order, out)</li>
+<li class="i1"><span class="kw">if</span> \(k = 0\) <span class="kw">then return</span> true</li>
+<li class="i1"><span class="kw">for</span> \(v\) <span class="kw">in</span> order <span class="kw">such that</span> \(v \in C\)</li>
+<li class="i2">\(C' \leftarrow C \cap A[v]\); remove \(v\) from \(C\)</li>
+<li class="i2"><span class="kw">if</span> \(|C'| \ge k-1\) <span class="kw">and</span> FIND(\(A\), \(C'\), \(k-1\), order, out) <span class="kw">then</span> append \(v\) to out; <span class="kw">return</span> true</li>
+<li class="i1"><span class="kw">return</span> false</li>
+</ol></div>
+
+<p>The SAT stages need many violations at once, so the kernel also has <code>rk_list</code>, exposed in Python as <code>Graph.list_sets(k, independent, max_sets, seed)</code>. It relabels the graph by a random permutation, lists up to <code>max_sets</code> distinct cliques with the counting recursion of Algorithm 1, and maps the vertices back to their original labels. Without the relabelling, the listing would always start from vertex 0 and return sets clustered on the low-numbered vertices. With it, successive calls with different seeds return sets spread across the graph. Section 22 explains why spread matters: each listed set becomes a clause, and clauses from different regions of the graph cut the search space faster.</p>
+
+<h2 id="s13">13. Flip deltas</h2>
+
+<p>A local search changes the graph one pair at a time. Before flipping a pair \(uv\), it wants to know how the violation count will change. Recounting the whole graph would cost far too much. The following observation reduces the cost to two small counts.</p>
+
+<div class="box thm"><div class="tag">Lemma 13.1 (flip delta)</div>
+<p>Let \(N(u)\) be the neighbourhood of \(u\) and \(\overline{N}(u)\) the set of non-neighbours of \(u\) other than \(u\) itself. Define
+\[ c_K(u,v) = \#K_{r-2} \text{ inside } N(u) \cap N(v), \qquad c_I(u,v) = \#I_{s-2} \text{ inside } \overline{N}(u) \cap \overline{N}(v) \setminus \{u, v\}. \]
+If \(uv\) is an edge, exactly \(c_K(u,v)\) copies of \(K_r\) contain both \(u\) and \(v\). Removing the edge destroys all of them and creates exactly \(c_I(u,v)\) new copies of \(I_s\). If \(uv\) is a non-edge, the roles reverse: adding the edge destroys \(c_I(u,v)\) independent sets and creates \(c_K(u,v)\) cliques. So
+\[ \Delta_{\text{remove}}(uv) = -c_K + c_I, \qquad \Delta_{\text{add}}(uv) = +c_K - c_I. \]</p>
+</div>
+
+<p>The proof is a matter of looking at which sets contain both \(u\) and \(v\). A \(K_r\) through the edge \(uv\) consists of \(u\), \(v\) and \(r-2\) further vertices that are adjacent to both \(u\) and \(v\) and to each other. Those \(r-2\) vertices form a \(K_{r-2}\) inside the common neighbourhood. The independent-set case is the same argument in the complement. Sets that do not contain both endpoints are unaffected by the flip.</p>
+
+<figure>
+<svg width="560" height="250" viewBox="0 0 560 250" id="fig-delta">
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>
+  <ellipse cx="280" cy="125" rx="95" ry="70" fill="#e9f0fa" stroke="#2f5d9e" stroke-dasharray="5 4"/>
+  <text x="280" y="44" text-anchor="middle" font-family="Inter" font-size="13" fill="#2f5d9e">N(u) ∩ N(v)</text>
+  <line x1="80" y1="125" x2="480" y2="125" stroke="#c0392b" stroke-width="4"/>
+  <text x="280" y="232" text-anchor="middle" font-family="Inter" font-size="13" fill="#c0392b">the pair uv being considered</text>
+  <line x1="80" y1="125" x2="250" y2="95" stroke="#2f5d9e" stroke-width="2"/>
+  <line x1="80" y1="125" x2="310" y2="160" stroke="#2f5d9e" stroke-width="2"/>
+  <line x1="480" y1="125" x2="250" y2="95" stroke="#2f5d9e" stroke-width="2"/>
+  <line x1="480" y1="125" x2="310" y2="160" stroke="#2f5d9e" stroke-width="2"/>
+  <line x1="250" y1="95" x2="310" y2="160" stroke="#2f5d9e" stroke-width="3"/>
+  <line x1="80" y1="125" x2="230" y2="160" stroke="#aab4c3" stroke-width="1.5"/>
+  <line x1="480" y1="125" x2="230" y2="160" stroke="#aab4c3" stroke-width="1.5"/>
+  <line x1="80" y1="125" x2="320" y2="85" stroke="#aab4c3" stroke-width="1.5"/>
+  <line x1="480" y1="125" x2="320" y2="85" stroke="#aab4c3" stroke-width="1.5"/>
+  <circle cx="80" cy="125" r="18" fill="#fff" stroke="#222" stroke-width="2"/><text x="80" y="130" text-anchor="middle" font-family="Inter" font-weight="700">u</text>
+  <circle cx="480" cy="125" r="18" fill="#fff" stroke="#222" stroke-width="2"/><text x="480" y="130" text-anchor="middle" font-family="Inter" font-weight="700">v</text>
+  <circle cx="250" cy="95" r="11" fill="#2f5d9e"/><circle cx="310" cy="160" r="11" fill="#2f5d9e"/>
+  <circle cx="230" cy="160" r="9" fill="#aab4c3"/><circle cx="320" cy="85" r="9" fill="#aab4c3"/>
+  <text x="280" y="210" text-anchor="middle" font-family="Inter" font-size="12" fill="#333">a K₂ inside the common neighbourhood + the edge uv = a K₄ through uv</text>
+</svg>
+<figcaption><b>Figure 5.</b> The flip delta for \(r = 4\). Every \(K_{r-2}\) (here an edge, in dark blue) inside the common neighbourhood of \(u\) and \(v\) forms a \(K_4\) with \(u\) and \(v\) when \(uv\) is an edge. The grey common neighbours are not adjacent to each other, so they do not contribute. Counting such small cliques inside a small set is cheap.</figcaption>
+</figure>
+
+<p>The kernel computes both counts for a batch of pairs in one call: <code>rk_pair_counts</code>, exposed as <code>Graph.pair_counts(pairs, r, s, cap)</code>. It returns \((c_K, c_I)\) for each pair. The solvers in Stage 1 combine them with weights \(w_r\) and \(w_s\) into a score for each candidate flip, and choose the flip with the smallest weighted delta.</p>
+
+<h2 id="s14">14. Circulant graphs</h2>
+
+<div class="box def"><div class="tag">Definition 14.1 (circulant graph)</div>
+<p>Let \(\mathbb{Z}_n = \{0, 1, \dots, n-1\}\) with arithmetic modulo \(n\). Choose a <em>connection set</em> \(D \subseteq \{1, \dots, \lfloor n/2 \rfloor\}\) of <em>distances</em>. The <em>circulant graph</em> \(C_n(D)\) joins \(u\) and \(v\) exactly when the circular distance \(\min(|u-v|, n-|u-v|)\) lies in \(D\).</p>
+</div>
+
+<p>Rotating every vertex by one, \(u \mapsto u+1 \bmod n\), maps a circulant graph onto itself. So does every rotation. A graph in which some symmetry maps any vertex to any other vertex is called <em>vertex-transitive</em>, and every circulant graph has this property. A circulant graph on \(n\) vertices is described by \(\lfloor n/2 \rfloor\) bits instead of \(\binom{n}{2}\) bits. For \(n = 36\) that is 18 bits instead of 630.</p>
+
+<div class="box ex"><div class="tag">Example 14.2</div>
+<p>The 5-cycle of Figure 1 is \(C_5(\{1\})\), and its complement is \(C_5(\{2\})\). The circulant \(C_{13}(\{1,5\})\) has no triangle and no independent set of size 5, so it proves \(R(3,5) \ge 14\). The Paley graph of order 17 is \(C_{17}(\{1,2,4,8\})\), because the nonzero squares modulo 17 are \(\pm 1, \pm 2, \pm 4, \pm 8\). It proves \(R(4,4) \ge 18\). The project's tests use \(C_{13}(\{1,5\})\) as a known-answer case.</p>
+</div>
+
+<figure>
+<div class="explorer" id="explorer">
+  <div class="controls">
+    <label>vertices \(n\) <select id="ex-n"></select></label>
+    <label>\(r\) <select id="ex-r"><option>3</option><option>4</option><option>5</option></select></label>
+    <label>\(s\) <select id="ex-s"><option>3</option><option>4</option><option selected>5</option><option>6</option></select></label>
+    <button class="preset" data-p="c5">C₅ for (3,3)</button>
+    <button class="preset" data-p="c13">C₁₃(1,5) for (3,5)</button>
+    <button class="preset" data-p="p17">Paley 17 for (4,4)</button>
+    <button class="preset" data-p="c8">C₈(1,4) for (3,4)</button>
+  </div>
+  <div class="controls" id="ex-dists"></div>
+  <div class="row" style="justify-content:flex-start;gap:24px">
+    <svg id="ex-svg" width="330" height="330" viewBox="0 0 330 330"></svg>
+    <div class="stats" id="ex-stats" style="min-width:250px;flex:1"></div>
+  </div>
+</div>
+<figcaption><b>Figure 6 (interactive).</b> A circulant graph explorer. Click a distance to add or remove it from the connection set. The panel counts \(K_r\) and \(I_s\) in the whole graph, the circulant energy through vertex 0 (Section 15), and highlights one violated set if there is one: red for a clique, orange for an independent set. The presets load the four example graphs of this guide.</figcaption>
+</figure>
+
+<p>Try the \(C_{13}(\{1,5\})\) preset with \((r,s) = (3,5)\). The counts are zero. Now add distance 2. Triangles appear, because \(0, 1, 2\) become a triangle. Remove distance 5 instead. Independent 5-sets appear, because the graph becomes too sparse. A circulant search walks through this space of distance sets, flipping one distance at a time. The seed solver of Stage 1 does exactly that with a tabu rule. Flipping one distance flips \(n\) pairs at once (or \(n/2\) pairs for the distance \(n/2\)), so the search moves through a tiny and highly structured corner of the full graph space.</p>
+
+<h2 id="s15">15. The circulant energy</h2>
+
+<p>A circulant search must evaluate many candidate distance sets, so the test "is this circulant good?" must be fast. Vertex transitivity makes it fast.</p>
+
+<div class="box thm"><div class="tag">Lemma 15.1</div>
+<p>A vertex-transitive graph contains a \(K_r\) if and only if the neighbourhood \(N(0)\) contains a \(K_{r-1}\). It contains an \(I_s\) if and only if the non-neighbourhood \(\overline{N}(0)\) contains an \(I_{s-1}\).</p>
+</div>
+
+<p>Proof: suppose the graph has a \(K_r\) and let \(w\) be one of its vertices. A symmetry of the graph maps \(w\) to 0 and maps the clique to another \(K_r\) that contains 0. Its other \(r-1\) vertices are neighbours of 0 and form a \(K_{r-1}\) inside \(N(0)\). The converse is immediate. The independent-set case is identical in the complement.</p>
+
+<div class="box def"><div class="tag">Definition 15.2 (circulant energy)</div>
+<p>The <em>circulant energy</em> of a connection set \(D\) is
+\[ E(D) = \#K_{r-1}\big(N(0)\big) + \#I_{s-1}\big(\overline{N}(0)\big). \]
+By Lemma 15.1, \(E(D) = 0\) exactly when \(C_n(D)\) is \((r,s)\)-good.</p>
+</div>
+
+<p>The energy is not the violation count of the graph. A clique through vertex 0 is counted once, but the whole graph contains roughly \(n/r\) times as many cliques, because every clique is a rotation of one through 0. The energy is a cheaper proxy that is zero exactly when the violation count is zero. That is all a search needs. Counting inside \(N(0)\), a set of about \(n/2\) vertices, with one less clique size, is much cheaper than counting in the whole graph. The kernel exposes this as <code>circulant_energy(n, dists, r, s, cap)</code>, implemented by <code>rk_circulant_energy</code>.</p>
+
+<div class="algo"><div class="algo-title">Algorithm 3. Tabu search over circulant distance sets (seed solver, phase 1)</div>
+<ol>
+<li>\(p \leftarrow\) the edge density that balances \(\mathbb{E}[\#K_r]\) and \(\mathbb{E}[\#I_s]\) in \(G(n,p)\)</li>
+<li><span class="kw">repeat until</span> the time slice ends</li>
+<li class="i1">\(D \leftarrow\) random subset of \(\{1..\lfloor n/2\rfloor\}\), each distance with probability \(p\); \(e \leftarrow E(D)\)</li>
+<li class="i1"><span class="kw">for</span> at most \(40 \cdot \lfloor n/2 \rfloor\) steps <span class="kw">while</span> \(e &gt; 0\)</li>
+<li class="i2"><span class="kw">for each</span> distance \(d\) not currently tabu: evaluate \(E(D \oplus \{d\})\)</li>
+<li class="i2">move to the best neighbour \(D \leftarrow D \oplus \{d^{*}\}\), break ties at random; \(e \leftarrow E(D)\)</li>
+<li class="i2">mark \(d^{*}\) tabu for 2 to 4 steps</li>
+<li class="i1"><span class="kw">if</span> \(e = 0\) <span class="kw">then return</span> \(C_n(D)\)</li>
+</ol></div>
+
+<h2 id="s16">16. Block-circulant graphs</h2>
+
+<p>Plain circulants are too restrictive for most frontier cells. A block-circulant graph keeps part of the cyclic symmetry and gains many more free parameters. It corresponds to the "circulant blocks" construction of Exoo and Tatarevic.</p>
+
+<div class="box def"><div class="tag">Definition 16.1 (block-circulant graph)</div>
+<p>Fix a number of blocks \(k\) and a block size \(m\), and set \(N = km\). Write each vertex as a pair \((i, a)\) with block \(i \in \{0..k-1\}\) and position \(a \in \mathbb{Z}_m\). The code numbers it \(im + a\). For each pair of blocks \(i \le j\) choose a mask \(S_{ij} \subseteq \mathbb{Z}_m\). Two vertices \((i,a)\) and \((j,b)\) with \(i &lt; j\) are adjacent when \(b - a \bmod m \in S_{ij}\). Inside block \(i\), the vertices \((i,a)\) and \((i,b)\) are adjacent when their circular distance lies in the diagonal mask \(S_{ii}\). The diagonal mask is a connection set as in Definition 14.1.</p>
+</div>
+
+<p>The group \(\mathbb{Z}_m\) acts on every block at once by \((i,a) \mapsto (i,a+1)\). This action maps the graph to itself. The pairs of vertices fall into <em>orbits</em> under the action, and every pair in an orbit is an edge or a non-edge together. One Boolean variable per orbit therefore describes the whole graph. The orbits are:</p>
+<ul>
+  <li>inside block \(i\): one orbit for each distance \(d \in \{1, \dots, \lfloor m/2 \rfloor\}\);</li>
+  <li>between blocks \(i &lt; j\): one orbit for each difference \(d \in \{0, \dots, m-1\}\).</li>
+</ul>
+<p>The number of variables is
+\[ \text{nvars}(k,m) = k \left\lfloor \tfrac{m}{2} \right\rfloor + \binom{k}{2} m. \]
+For a circulant (\(k = 1\), \(m = 36\)) this is 18. For two blocks of 18 it is 36. For three blocks of 12 it is \(18 + 36 = 54\). For six blocks of 6 it is \(18 + 90 = 108\). The number grows quickly with \(k\), and Part IV shows that the SAT solver's difficulty grows with it.</p>
+
+<figure>
+  <canvas id="fig-bcmat" width="440" height="440"></canvas>
+  <div style="font-family:Inter;font-size:13px;margin-top:6px">
+    <label>blocks \(k\) <select id="bc-k"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label>
+    &nbsp;<label>block size \(m\) <select id="bc-m"><option>6</option><option>8</option><option selected>10</option><option>12</option></select></label>
+    &nbsp;<label>keep \(n\) = <select id="bc-n"></select></label>
+    &nbsp;<button class="preset" id="bc-rand" style="font:600 12px Inter;padding:4px 8px">new random masks</button>
+  </div>
+  <figcaption><b>Figure 7 (interactive).</b> The adjacency matrix of a random block-circulant graph. A dark cell \((u,v)\) is an edge. The grid lines separate blocks. Every block of the matrix is a circulant pattern: each row is the row above it shifted by one place. The diagonal blocks are symmetric circulants. Deleting the last \(N - n\) vertices (shaded) gives the "keep the first \(n\)" construction that the code uses when \(N &gt; n\).</figcaption>
+</figure>
+
+<p>Vertex transitivity is lost when \(k &gt; 1\), but the symmetry still cuts the cost of testing. The action maps every vertex in a block to every other vertex in the same block. Lemma 15.1 therefore applies to one representative per block. The <em>block-circulant energy</em> is the sum over blocks \(i\) of \(\#K_{r-1}\) in \(N((i,0))\) plus \(\#I_{s-1}\) in \(\overline{N}((i,0))\). It is zero exactly when the graph is good. When vertices have been deleted (\(n &lt; N\)) the symmetry is broken, and the kernel falls back to counting all violations of the kept graph.</p>
+
+<div class="box code"><div class="tag">In the code</div>
+<p>The kernel functions <code>rk_blockcirc_energy(k, m, S, n_keep, r, s, cap, limit)</code> and <code>rk_blockcirc_rows</code> build a block-circulant graph from its masks and either score it or return its rows. The masks are passed as a \(k \times k\) array <code>S[i*k+j]</code> of bitmasks over \(\mathbb{Z}_m\). Only the upper triangle \(i \le j\) is read, and each diagonal mask is symmetrised (distance \(d\) and \(m-d\) together). The Python class <code>BlockCirculant</code> in <a href="../shinka-cdes/examples/ramsey_search/sat_search.py">sat_search.py</a> numbers the orbit variables and maps each vertex pair to its orbit with <code>var_of_pair</code>. The kernel supports \(k \le 8\) and \(km \le 64\).</p>
+</div>
+
+<h2 id="s17">17. The kernel and the verifiers</h2>
+
+<p>The <em>kernel</em> is a small trusted C library, <a href="../shinka-cdes/examples/ramsey_search/ramsey_kernel.c">ramsey_kernel.c</a>, loaded from Python through <code>ctypes</code> by <a href="../shinka-cdes/examples/ramsey_search/ramsey_kernel.py">ramsey_kernel.py</a>. The wrapper compiles the C file on first use into a <span class="kbd-file">.build/</span> directory, under a file name derived from a hash of the source. It tries <code>-march=native</code> first and falls back to more portable flags. Setting <code>RAMSEY_NO_KERNEL=1</code> disables it. Evolved code reaches it as <code>ctx.kernel</code>, and that attribute is <code>None</code> when no compiler is available or when \(n &gt; 64\).</p>
+
+<p>The kernel supplies only the hot primitives. All search logic stays in Python, where the LLM can change it. Its main entry points are:</p>
+
+<table>
+<tr><th>Python call</th><th>C function</th><th>What it returns</th></tr>
+<tr><td><code>K.graph(rows)</code></td><td><code>rk_new</code></td><td>a graph handle that keeps the rows and complement rows in C</td></tr>
+<tr><td><code>g.flip(u, v)</code>, <code>g.flip_many(pairs)</code></td><td><code>rk_flip</code></td><td>toggles pairs in place, \(O(1)\) each</td></tr>
+<tr><td><code>g.count(r, s, cap)</code></td><td><code>rk_count</code></td><td>\((\#K_r, \#I_s)\) of the whole graph (Section 10)</td></tr>
+<tr><td><code>g.pair_counts(pairs, r, s, cap)</code></td><td><code>rk_pair_counts</code></td><td>the flip-delta counts \((c_K, c_I)\) of each pair (Section 13)</td></tr>
+<tr><td><code>g.find_clique(k, seed)</code>, <code>g.find_independent(k, seed)</code></td><td><code>rk_find</code></td><td>one violated set, or <code>None</code> (Section 12)</td></tr>
+<tr><td><code>g.list_sets(k, independent, max_sets, seed)</code></td><td><code>rk_list</code></td><td>up to <code>max_sets</code> distinct violated sets, spread by random relabelling</td></tr>
+<tr><td><code>K.circulant_energy(n, dists, r, s, cap)</code></td><td><code>rk_circulant_energy</code></td><td>the circulant energy (Section 15)</td></tr>
+<tr><td><code>K.blockcirc_energy(...)</code>, <code>K.blockcirc_rows(...)</code></td><td><code>rk_blockcirc_*</code></td><td>block-circulant energy or rows (Section 16)</td></tr>
+</table>
+
+<p>Counting cliques can take exponential time on dense inputs. Every kernel call therefore takes a <em>node limit</em>. When the recursion visits more search nodes than the limit, the call stops, sets an abort flag, and returns a lower bound. The caller must check <code>g.aborted()</code> before trusting a small count. The SAT code treats an aborted listing as an error and never as evidence of a good graph.</p>
+
+<p>Measured against the pure-Python counter on random graphs with identical results, the kernel is 13 to 47 times faster for per-pair deltas and 14 to 47 times faster for whole-graph counts. The speed-up grows with \(n\). The test file <a href="../shinka-cdes/examples/ramsey_search/test_ramsey_kernel.py">test_ramsey_kernel.py</a> cross-checks every kernel function against <span class="kbd-file">ramsey_core.py</span> and against an independent Python construction of block-circulant graphs.</p>
+
+<div class="box warn"><div class="tag">Two independent verifiers</div>
+<p>A new Ramsey bound is a public claim, so the project checks every witness twice. The first check is <code>ramsey_core.violations(rows, n, r, s, cap=1)</code>, the pure-Python counter. It shares no code with the kernel. The second check, <code>independent_check</code> in <a href="../shinka-cdes/examples/ramsey_search/subproblem.py">subproblem.py</a>, builds the graph and its complement in networkx and computes the exact maximum clique of each with networkx's branch-and-bound routine. A witness passes only if the clique number is below \(r\) and the independence number is below \(s\). The SAT code raises an error if the two verifiers ever disagree.</p>
+</div>
+
+<!-- ====================================================================== PART IV -->
+<h1 class="part" id="part4">Part IV. The history of this project</h1>
+
+<h2 id="s18">18. Overview</h2>
+
+<p>The project has gone through five stages. Each stage answered a question and exposed the weakness that the next stage addressed. The overview below gives the whole arc. The sections that follow tell each stage in detail.</p>
+
+<div class="tl">
+  <div class="stage" data-n="0"><h4>Evolve one search program per cell <span class="pill fail">no record in G1</span></h4>
+    <p>Following AlphaEvolve, the LLM evolved a program that returns a good graph and a larger prospect for one known cell: \(R(4,5)\), \(R(3,6)\) or \(R(3,8)\). No run placed a record-size graph in the primary slot. The \(R(3,6)\) run did find a record-size \((3,6;17)\) graph, but returned it as the prospect, where it earned only a small bonus.</p></div>
+  <div class="stage" data-n="1"><h4>Evolve a general solver, <code>solve(task, ctx)</code> <span class="pill ok">17–19 of 20 known instances</span></h4>
+    <p>The LLM evolved a search algorithm scored on a suite of 20 known instances. The score rose from 9.27 to 15.97. After the suite was repaired, the best solvers solved 17 of 20. No solver came close at record sizes.</p></div>
+  <div class="stage" data-n="2"><h4>Compiled kernel and frontier training <span class="pill fail">no child beat the seed</span></h4>
+    <p>A trusted C kernel sped up counting 13 to 47 times. A new "stepping" suite trained at the record sizes, and a block-circulant seed solver cut the violations left at record sizes by a factor of 2 to 6. Evolution then made the seed worse in 18 of 18 children.</p></div>
+  <div class="stage" data-n="3"><h4>Exact SAT search over block-circulant layouts <span class="pill pend">29 layouts pending on Slurm</span></h4>
+    <p>A CEGAR loop with CaDiCaL searched symmetric families exactly. Every circulant and most two-block layouts for the four open cells were proven empty. Larger layouts stayed undecided after 20 minutes and are queued for the cluster.</p></div>
+  <div class="stage now" data-n="4"><h4>Evolve subproblem generators for SAT <span class="pill live">run in progress</span></h4>
+    <p>The LLM now writes a short function that returns subproblem specifications. The harness solves each one exactly, stores every proof in a certificate database, and scores near misses. The first run is live. Its best child scores 1.32 against the seed's 0.52.</p></div>
+</div>
+
+<h2 id="s19">19. Stage 0: evolving one search program per cell</h2>
+
+<p>The project began with the AlphaEvolve recipe applied directly. Three examples live in the sibling checkout <span class="kbd-file">shinka-cdes-general</span>, under <span class="kbd-file">shinka-cdes/examples/</span>: <span class="kbd-file">ramsey_number</span>, <span class="kbd-file">ramsey_number-3-6</span> and <span class="kbd-file">ramsey_number-3-8</span>. Each one targets a single cell. The present <span class="kbd-file">run_evo.py</span> still names <span class="kbd-file">ramsey_number-3-8/run_evo.py</span> as the template for its runner structure.</p>
+
+<h3 id="s19-1">19.1 The contract and the score</h3>
+
+<p>The evolved function is <code>construct_ramsey_graph(r, s, n_sota)</code>. The fixed wrapper <code>run_ramsey</code> calls it once. The function returns four values, <code>(G1, n1, G2, n2)</code>. The graph \(G_1\) must be \((r,s)\)-good. The graph \(G_2\) is a larger <em>prospect</em> that may still contain violations. This is the two-graph contract of the AlphaEvolve paper (Section 7.1). The parameter <code>n_sota</code> is the record size \(L-1\) of the cell. The evaluator recounts both graphs with a bitset clique counter and computes
+\[ \text{score} = \text{base}(n_1) + \text{bonus}(G_2), \qquad \text{base}(n_1) = \begin{cases} n_1 & n_1 &lt; n_{\text{sota}} \\ 2 n_1 & n_1 = n_{\text{sota}} \\ 4 n_1 & n_1 &gt; n_{\text{sota}}. \end{cases} \]
+A violation in \(G_1\) gives the score \(-1\). The bonus is computed only when \(n_2 &gt; n_1\), from the violation count \(v_2\) of \(G_2\) and the count \(E\) expected in \(G(n_2, 1/2)\). The first example uses \(0.5 \max(0, 1 - v_2/E)\). The other two use the logarithmic form \(0.5 \max\big(0, 1 - \ln(1+v_2)/\ln(1+E)\big)\). The \(R(3,8)\) evaluator adds \(0.5\,(n_2 - n_1)/n_1\) for a larger prospect.</p>
+
+<p>All three cells are known exactly: \(R(4,5) = 25\), \(R(3,6) = 18\) and \(R(3,8) = 28\). The factor 4 can therefore never be earned. The best possible outcome of each run was the rediscovery of a known record graph, which earns the factor 2. These runs tested whether the method can reach a known record before it is pointed at an open one.</p>
+
+<h3 id="s19-2">19.2 Results</h3>
+
+<p>The runs took place between 10 and 13 November 2026 and cost about one dollar in total. "Programs" counts the evaluated programs stored in each run's database. Some generations produced no stored program.</p>
+
+<table>
+<tr><th>Run</th><th>Cell (record size)</th><th>Model</th><th class="num">Generations / programs</th><th class="num">Cost</th><th class="num">Seed score</th><th class="num">Best score</th><th>Best \(G_1\)</th><th>Best \(G_2\)</th></tr>
+<tr><td><span class="kbd-file">ramsey_number</span></td><td>\(R(4,5)\) (24)</td><td>Qwen3 Coder</td><td class="num">30 / 14</td><td class="num">$0.21</td><td class="num">12.00</td><td class="num">17.33 (gen 9)</td><td>17 vertices, good</td><td>24 vertices, 72 \(K_4\)</td></tr>
+<tr><td><span class="kbd-file">ramsey_number-3-6</span></td><td>\(R(3,6)\) (17)</td><td>GPT-6 Luna</td><td class="num">20 / 16</td><td class="num">$0.26</td><td class="num">6.00</td><td class="num">16.50 (gen 15)</td><td>16 vertices, good</td><td><strong>17 vertices, good</strong></td></tr>
+<tr><td><span class="kbd-file">ramsey_number-3-8</span>, first run</td><td>\(R(3,8)\) (27)</td><td>DeepSeek V4 Pro, GPT-6 Luna</td><td class="num">19 / 15</td><td class="num">$0.38</td><td class="num">7.20</td><td class="num">17.68 (gen 18)</td><td>17 vertices, good</td><td><strong>23 vertices, good</strong></td></tr>
+<tr><td><span class="kbd-file">ramsey_number-3-8</span>, second run</td><td>\(R(3,8)\) (27)</td><td>DeepSeek V4 Pro, GPT-6 Luna</td><td class="num">13 / 8</td><td class="num">$0.16</td><td class="num">26.26</td><td class="num">26.26 (seed)</td><td>26 vertices, good</td><td>28 vertices, 28 \(I_8\)</td></tr>
+</table>
+
+<p>The seeds differ. The \(R(4,5)\) seed returns the complete tripartite graph \(K_{4,4,4}\) on 12 vertices, which has no \(K_4\) and no \(I_5\). The \(R(3,6)\) seed returns a 6-vertex graph. The first \(R(3,8)\) run started from a 5-vertex graph. The second \(R(3,8)\) run started from a hand-written seed of about 300 lines that searches circulant graphs of growing size for 12 seconds. That seed alone reaches 26 vertices, one short of the record.</p>
+
+<h3 id="s19-3">19.3 What the runs showed</h3>
+
+<p><strong>No run placed a record-size graph in \(G_1\).</strong> The best primary graphs had 17 of 24 vertices for \(R(4,5)\), 16 of 17 for \(R(3,6)\), and 17 of 27 for \(R(3,8)\) from a trivial seed. In the second \(R(3,8)\) run, none of the children improved on the hand-written seed's 26 vertices.</p>
+
+<p><strong>Two runs found good graphs and filed them in the wrong slot.</strong> In the \(R(3,6)\) run, from generation 15 on, the program's prospect \(G_2\) on 17 vertices has no triangle and no independent 6-set. That graph is a record-size \((3,6;17)\) witness. A re-check with <code>ramsey_core</code> confirms it. The program returned it as the prospect and returned a 16-vertex graph as \(G_1\). The score was \(16 + 0.5 = 16.5\). The same graph in the \(G_1\) slot would have scored \(2 \times 17 = 34\). The first \(R(3,8)\) run shows the same pattern: its prospect on 23 vertices is good, and its \(G_1\) has 17 vertices. The evaluator scores the two slots by their roles and never promotes a good prospect. The LLM, for its part, never learned from the feedback to swap them. This is a lesson in evaluator design: a contract with several outputs can hide a success, so the evaluator should score the best valid graph it receives in any slot.</p>
+
+<p><strong>Progress stalled early.</strong> The \(R(4,5)\) run reached a good 17-vertex graph at generation 5 and spent the remaining generations improving only the prospect. The best prospect still had 72 copies of \(K_4\) on 24 vertices. Three of its programs returned a \(G_1\) with violations or failed outright, and two programs in the first \(R(3,8)\) run failed.</p>
+
+<p><strong>One prospect size was impossible.</strong> The hand-written \(R(3,8)\) seed places its prospect on 28 vertices. No \((3,8)\)-good graph on 28 vertices exists, because \(R(3,8) = 28\). The prospect bonus therefore had no zero-violation target to point toward.</p>
+
+<p>These results led to Stage 1. Each Stage 0 run covers one cell with one evaluation of one output, so the score is a single noisy sample, and a program learns nothing that transfers to other cells. The budgets were also very small: 13 to 30 generations and under 40 cents per run. Stage 1 replaced the single cell with a suite of instances, CPU budgets per instance, and per-instance feedback.</p>
+
+<h2 id="s20">20. Stage 1: evolving a general search algorithm</h2>
+
+<p>In Stage 1 the LLM evolves a <em>solver</em>, a function <code>solve(task, ctx)</code>. The evaluator runs the solver on a suite of Ramsey instances under CPU budgets, and the score reflects how many instances it solves and how fast. The hope was that a solver that solves known instances quickly and generally would later find witnesses on open instances. The files are <a href="../shinka-cdes/examples/ramsey_search/initial.py">initial.py</a> (the seed), <a href="../shinka-cdes/examples/ramsey_search/evaluate.py">evaluate.py</a> (the evaluator) and <a href="../shinka-cdes/examples/ramsey_search/task_runner.py">task_runner.py</a> (the per-task harness).</p>
+
+<h3 id="s20-1">20.1 The harness</h3>
+
+<p>Each instance runs in its own Python process. The harness gives the solver two objects.</p>
+<ul>
+  <li><code>task</code> carries <code>r</code>, <code>s</code>, <code>n</code>, a seed, a CPU budget in seconds, and for extension instances a fixed prefix <code>base</code> of size <code>m</code>.</li>
+  <li><code>ctx</code> offers <code>time_left()</code>, <code>report(adj)</code>, <code>count_violations(adj, cap)</code>, <code>log(**stats)</code> and, from Stage 2 on, <code>kernel</code>.</li>
+</ul>
+
+<p>The CPU budget is enforced with a profiling timer. The harness calls <code>signal.setitimer(signal.ITIMER_PROF, budget)</code>. When the process has used that much CPU time, the operating system sends the signal <code>SIGPROF</code>, and the handler raises an exception derived from <code>BaseException</code>. Evolved code typically catches <code>Exception</code>, so it cannot swallow the interrupt by accident. Because the solver can be interrupted at any moment, it must call <code>ctx.report(adj)</code> whenever it improves. The harness keeps the best reported graph, recounts its violations with the trusted counter, and uses that recount for scoring. The evaluator re-verifies every claimed solution once more in its own process.</p>
+
+<h3 id="s20-2">20.2 Instances and tiers</h3>
+
+<p>An instance is a tuple \((r, s, n, m, \text{seed})\). A <em>free</em> instance (\(m = 0\)) asks for any \((r,s;n)\) graph. An <em>extension</em> instance (\(m &gt; 0\)) fixes the induced subgraph on vertices \(0..m-1\). The evaluator takes that prefix from a random relabelling of a known witness stored in <span class="kbd-file">instance_pool.json</span>, so every extension instance is known to be feasible. Only pairs that touch a vertex \(\ge m\) may change.</p>
+
+<p>The original suite had 20 training instances in four tiers and 4 held-out instances.</p>
+
+<table>
+<tr><th>Tier</th><th class="num">Weight</th><th class="num">CPU budget</th><th>Instances</th></tr>
+<tr><td>A</td><td class="num">1</td><td class="num">3 s</td><td>\(R(3,5;13)\), \(R(4,4;17)\), \(R(3,6;17)\)</td></tr>
+<tr><td>B</td><td class="num">2</td><td class="num">8 s</td><td>\(R(3,7;22)\) twice, \(R(3,8;25)\), extensions of \(R(3,6;17)\), \(R(3,7;22)\), \(R(4,4;17)\)</td></tr>
+<tr><td>C</td><td class="num">4</td><td class="num">20 s</td><td>\(R(3,8;27)\) twice, extensions of \(R(3,8;27)\) twice and \(R(3,8;26)\), \(R(3,9;35)\), \(R(4,5;24)\)</td></tr>
+<tr><td>D</td><td class="num">6</td><td class="num">30 s</td><td>extensions of \(R(3,8;27)\), \(R(3,9;35)\), \(R(4,5;24)\); free \(R(3,9;34)\)</td></tr>
+<tr><td>H</td><td class="num">1</td><td class="num">12 s</td><td>held out: \(R(4,5;23)\), \(R(3,9;33)\), extensions of \(R(4,5;24)\), \(R(3,9;35)\)</td></tr>
+</table>
+
+<h3 id="s20-3">20.3 Scoring and feedback</h3>
+
+<p>A solved instance scores \(1 + 0.5\,(1 - \text{cpu}/\text{budget})\), so speed earns up to half a point. An unsolved instance earns partial credit that grows as its best graph's violation count \(v\) falls relative to the count \(E\) expected in \(G(n, 1/2)\):
+\[ \text{partial}(v) = 0.4 \cdot \max\!\left(0,\; 1 - \frac{\ln(1+v)}{\ln(1+E)}\right). \]
+The combined score is 10 times the tier-weighted mean over training instances. Any crash or malformed graph sets the combined score to 0, because a solver that breaks the contract is not a valid solver.</p>
+
+<p>The evaluator also writes one line of text feedback per training instance. The line gives the status, CPU used, the split of violations into \(K_r\) and \(I_s\), any statistics the solver logged, and a diagnosis such as "independent sets dominate: too sparse" or "no improvement after 4.1 s of 30 s (stagnation)". ShinkaEvolve passes this text to the LLM with the next mutation request. The feedback plays the role of a conflict explanation: it names what failed, where, and by how much.</p>
+
+<h3 id="s20-4">20.4 The seed solver</h3>
+
+<p>The seed solver has two phases. On free instances it first spends 30% of its budget on the circulant tabu search of Algorithm 3. It then runs a min-conflicts local search with tabu tenure, noise, adaptive clause-type weights and restarts.</p>
+
+<div class="algo"><div class="algo-title">Algorithm 4. Min-conflicts local search (seed solver, phase 2)</div>
+<ol>
+<li>\(w_r, w_s \leftarrow 1, 1\)</li>
+<li><span class="kw">repeat</span> <span class="cm">— one restart</span></li>
+<li class="i1">\(G \leftarrow\) the fixed prefix plus random pairs at the balanced density \(p\)</li>
+<li class="i1"><span class="kw">repeat</span></li>
+<li class="i2">\(K \leftarrow\) FIND a \(K_r\) in \(G\); \(I \leftarrow\) FIND an \(I_s\) in \(G\) <span class="cm">— random vertex orders</span></li>
+<li class="i2"><span class="kw">if</span> neither exists <span class="kw">then</span> report \(G\) and <span class="kw">return</span> it</li>
+<li class="i2">pick \(K\) with probability \(w_r/(w_r+w_s)\), else \(I\); call the chosen set the clause</li>
+<li class="i2"><span class="kw">for each</span> free pair \(uv\) inside the clause that is not tabu (tabu is ignored 5% of the time)</li>
+<li class="i3">score \(\leftarrow w_r \cdot \Delta K(uv) + w_s \cdot \Delta I(uv)\) from Lemma 13.1</li>
+<li class="i2">flip the best pair (a random pair with probability 2%); make it tabu for 5 to 14 steps</li>
+<li class="i2">multiply the weight of the chosen clause type by 1.001</li>
+<li class="i2">every 500 steps: recount; keep and report the best graph; <span class="kw">restart</span> after 6 checks without improvement</li>
+</ol></div>
+
+<p>The weight update is a simple form of clause weighting. When cliques keep appearing, \(w_r\) grows, the search picks cliques to repair more often, and the move scores penalise new cliques more heavily. The seed scored 9.27 and solved 10 of 20 training instances. It solved the small cells, the easy extensions, and \(R(3,9;35)\) and \(R(4,5;24)\) through the circulant phase. It failed every \(R(3,8;27)\) instance.</p>
+
+<h3 id="s20-5">20.5 The first evolution run</h3>
+
+<p>The first run used 2 islands, full rewrites through CDES with up to 6 review rounds, and the model DeepSeek V4 Pro through OpenRouter. It ran for 21 generations and stopped when the API account ran out of credit, after spending $4.58.</p>
+
+<table>
+<tr><th class="num">Generation</th><th class="num">Score</th><th>Training solved</th><th>Note</th></tr>
+<tr><td class="num">0</td><td class="num">9.27</td><td>10/20</td><td>seed</td></tr>
+<tr><td class="num">1</td><td class="num">13.59</td><td>17/20</td><td></td></tr>
+<tr><td class="num">2</td><td class="num">14.93</td><td>18/20</td><td>first large jump</td></tr>
+<tr><td class="num">5</td><td class="num">15.97</td><td>19/20</td><td>best program</td></tr>
+<tr><td class="num">21</td><td class="num">15.60</td><td>19/20</td><td>last program</td></tr>
+</table>
+
+<p>The best solver treats \(r = 3\) as a special case. For free \(r = 3\) instances it runs the circulant search on \(n\), \(n+1\) and \(n+2\) vertices and deletes the extra vertices. This trick solves \(R(3,9;34)\) in 2 seconds by deleting one vertex from a circulant \((3,9;35)\) graph. It then runs a <em>triangle-free local search</em>. The graph stays triangle-free at all times and only independent sets are repaired. A move removes an edge, adds an edge between two vertices with no common neighbour, or adds an edge and removes one edge to each common neighbour. Worsening moves are accepted by a simulated-annealing rule. For \(r \ge 4\) the solver keeps a min-conflicts search close to the seed's.</p>
+
+<h3 id="s20-6">20.6 What the first run revealed</h3>
+
+<p>A review of the run found five problems with the evaluation itself.</p>
+<ol>
+  <li><strong>The held-out set was not held out.</strong> It was part of the combined score, so evolution selected on it. Its mean did not improve (1.122 for the seed, 1.109 for the best).</li>
+  <li><strong>Some hard-tier instances were shortcuts.</strong> The circulant phase solves free \(R(3,9;35)\) and \(R(4,5;24)\) in under 0.1 s.</li>
+  <li><strong>The suite never changed.</strong> Every evaluation used the same seeds, so part of the gain was fitting to 24 fixed instances. Re-running on fresh seeds lowered the scores by 1 to 2 points. Most of the improvement held.</li>
+  <li><strong>CDES did very little.</strong> All 21 generations wrote the program as a single block.</li>
+  <li><strong>The training did not match the target.</strong> Training stopped at \(n = 35\) in pure Python. The open cells need \(n\) from 36 to 61.</li>
+</ol>
+
+<p>The evaluator was repaired. The held-out instances moved to private metrics and no longer enter the score. The free shortcut cells were replaced by extensions with random prefixes. A <code>RAMSEY_SEED_EPOCH</code> setting re-randomises all seeds and prefixes, and <code>RAMSEY_REPLICAS</code> runs several seeds per instance for low-noise comparisons. The new suite is harder, and its scores are not comparable with the old ones.</p>
+
+<h2 id="s21">21. Stage 2: the kernel and frontier training</h2>
+
+<h3 id="s21-1">21.1 What the kernel alone buys</h3>
+
+<p>The C kernel of Section 17 was added next, with <a href="../shinka-cdes/examples/ramsey_search/initial_kernel.py">initial_kernel.py</a> as a seed that routes the same algorithm through it. On the repaired suite the comparison was:</p>
+
+<table>
+<tr><th>Solver</th><th class="num">Score</th><th>Training solved</th></tr>
+<tr><td><code>initial.py</code>, pure Python</td><td class="num">7.03</td><td>11/20</td></tr>
+<tr><td><code>initial_kernel.py</code>, same algorithm with kernel counting</td><td class="num">10.90</td><td>17/20</td></tr>
+<tr><td>best solver of the first run (no kernel)</td><td class="num">11.59</td><td>17/20</td></tr>
+</table>
+
+<p>The kernel alone solved six more instances, including four of the five \(R(3,8;27)\) instances that the pure-Python seed never solved. An evolution run with the kernel seed (<span class="kbd-file">results/results_with_kernel</span>) moved the score only from 10.88 to 11.30.</p>
+
+<h3 id="s21-2">21.2 The milestone test</h3>
+
+<p>A <code>milestone</code> suite asked for the known record graphs one size below the frontier, from scratch, with 120 seconds each. No solver solved any of them. The kernel seed ended with 49 violations on \((3,10;39)\), 74 on \((4,6;35)\), 72 on \((3,11;46)\) and 153 on \((3,13;60)\). An earlier 600-second attempt directly on the open sizes had ended with 69 violations on \((4,6;36)\), 123 on \((3,10;40)\), 727 on \((3,11;47)\), and more than the counting cap of 100,000 on \((3,13;61)\). The default suite rewards solving small cells fast. It does not reward reaching record sizes, so a new objective was needed.</p>
+
+<h3 id="s21-3">21.3 The stepping suite and the symmetric seed</h3>
+
+<p>The <code>stepping</code> suite trains at the frontier. For each open cell with lower bound \(L\) it runs two rungs: \(n = L-2\) with 60 seconds and weight 1, and \(n = L-1\), the record size, with 90 seconds and weight 2. Both rungs are feasible by heredity. Unsolved instances on these rungs earn a finer near-miss credit,
+\[ \text{credit}(v) = 0.9 \, e^{-\ln(1+v)/3} = \frac{0.9}{(1+v)^{1/3}}, \]
+so 10 violations earn 0.40 and 150 violations earn 0.17. With the coarse credit of Section 20.3, the difference between 50 and 150 violations was almost invisible.</p>
+
+<p>The new seed, <a href="../shinka-cdes/examples/ramsey_search/initial_symmetric.py">initial_symmetric.py</a>, adds a block-circulant phase between the circulant phase and the local search. It considers every decomposition \(N = km\) with \(N \in [n, n+6]\), \(2 \le k \le 8\) and \(m \ge 3\), and runs simulated annealing on the orbit bits of each decomposition in round-robin time slices.</p>
+
+<div class="algo"><div class="algo-title">Algorithm 5. Simulated annealing over block-circulant masks (symmetric phase)</div>
+<ol>
+<li><span class="kw">for each</span> decomposition \((k, m, N)\): random masks at density \(p\); temperature \(T \leftarrow 1.2\)</li>
+<li><span class="kw">while</span> the phase budget lasts, <span class="kw">for each</span> decomposition in turn, for one time slice:</li>
+<li class="i1"><span class="kw">repeat</span></li>
+<li class="i2">flip one random orbit bit; \(e' \leftarrow\) block-circulant energy of the first \(n\) vertices</li>
+<li class="i2">accept if \(e' \le e\), or with probability \(e^{(e-e')/T}\); otherwise undo</li>
+<li class="i2"><span class="kw">if</span> \(e' = 0\) <span class="kw">then</span> report the graph and <span class="kw">return</span></li>
+<li class="i2"><span class="kw">if</span> 4000 steps pass without a new best <span class="kw">then</span> restart from random masks</li>
+<li class="i1">at the end of the slice: \(T \leftarrow \max(0.35,\; 0.9\,T)\)</li>
+<li>hand the decomposition whose best graph has the fewest true violations to the local search as its start</li>
+</ol></div>
+
+<p>The symmetric seed made a large difference at the record sizes. After 90 seconds it left the following violations, against the plain kernel seed:</p>
+
+<table>
+<tr><th>Cell at \(n = L-1\)</th><th class="num">initial_kernel.py</th><th class="num">initial_symmetric.py, run 1</th><th class="num">run 2</th></tr>
+<tr><td>\(R(3,10;39)\)</td><td class="num">61</td><td class="num">13</td><td class="num">10</td></tr>
+<tr><td>\(R(4,6;35)\)</td><td class="num">64</td><td class="num">21</td><td class="num">28</td></tr>
+<tr><td>\(R(3,11;46)\)</td><td class="num">77</td><td class="num">23</td><td class="num">23</td></tr>
+<tr><td>\(R(3,13;60)\)</td><td class="num">147</td><td class="num">60</td><td class="num">90</td></tr>
+</table>
+
+<p>The two runs of the same seed differ because CPU time slices on a shared machine are noisy. At \(n = L-2\) the circulant phase solved \((3,10;38)\) and \((3,11;45)\) at once, while \((4,6;34)\) ended at 17 violations and \((3,13;59)\) at 75.</p>
+
+<h3 id="s21-4">21.4 The frontier run, and a change of direction</h3>
+
+<p>The frontier evolution run (<span class="kbd-file">results/results_frontier</span>, config <span class="kbd-file">frontier.yaml</span>) used the stepping suite and the symmetric seed. It spent $2.77 on 18 children. <strong>No child beat the seed.</strong> The seed scored 5.01. Most children scored about 4.4, with roughly twice as many violations at the record sizes. Two children crashed and two never produced metrics.</p>
+
+<p>The interpretation was straightforward. At this budget, asking an LLM to rewrite a 460-line solver mostly breaks things that work. The solver had also reached a plateau where the last violations resist any local move. The project needed a method that settles a region of the search space completely. A complete SAT solver is such a method.</p>
+
+<h2 id="s22">22. Stage 3: exact SAT search over block-circulant layouts</h2>
+
+<h3 id="s22-1">22.1 A short introduction to SAT solvers</h3>
+
+<p>A formula in <em>conjunctive normal form</em> (CNF) is a list of clauses, and it is satisfied when every clause contains at least one true literal. The <em>SAT problem</em> asks whether a CNF formula has a satisfying assignment. Section 11 showed that the Ramsey problem is a SAT problem. The question is whether a SAT solver can handle it.</p>
+
+<p>Modern SAT solvers use <em>conflict-driven clause learning</em> (CDCL). A CDCL solver builds an assignment step by step. At each step it <em>decides</em> the value of one variable, and then it applies <em>unit propagation</em>: whenever all literals of a clause but one are false, the last literal must be true, so the solver sets it. Propagation either continues until no clause forces anything, or it reaches a <em>conflict</em>, a clause whose literals are all false. At a conflict the solver analyses which decisions caused it and derives a new clause that rules out that combination. It adds the <em>learned clause</em> to the formula and jumps back to the earliest decision that the learned clause makes relevant. Restarts, activity-based variable selection and <em>phase saving</em> (reusing the last value a variable had) complete the picture. The solver stops in one of two ways. It finds an assignment that satisfies every clause, or it derives the empty clause. The empty clause proves that no assignment exists. In the second case the formula is <em>unsatisfiable</em> (UNSAT).</p>
+
+<p>The number of conflicts is the natural unit of work for a CDCL solver. It does not depend on the speed of the machine or on other programs running at the same time. The project uses CaDiCaL, a state-of-the-art CDCL solver by Armin Biere, through the Python package <code>python-sat</code> (imported as <code>pysat</code>). The solver is <em>incremental</em>: the program can add clauses between calls to <code>solve()</code>, and the solver keeps everything it has learned. A budgeted call <code>conf_budget(c)</code> followed by <code>solve_limited()</code> returns true, false, or "unknown" after at most \(c\) conflicts.</p>
+
+<div class="box warn"><div class="tag">A practical detail</div>
+<p>In <code>pysat</code>, CaDiCaL does not implement <code>interrupt()</code>, so a wall-clock limit cannot stop it from another thread. The code therefore runs the solver in chunks of conflicts. <code>sat_search.py</code> sizes the chunks to take about 2 seconds each. <code>subproblem.py</code> measures the conflict rate and sizes chunks to about 1 second. Its rate estimate follows a slowdown at once and a speed-up only gradually, because conflicts become more expensive as clauses accumulate.</p>
+</div>
+
+<h3 id="s22-2">22.2 Lazy clauses: the CEGAR loop</h3>
+
+<p>Writing every Ramsey clause up front is hopeless. For \((4,6;36)\) the formula would have about two million clauses, most of them with 15 literals, and the larger cells have billions or trillions. The project adds clauses lazily instead. The method is called <em>counterexample-guided abstraction refinement</em>, CEGAR for short. The solver works on a relaxed formula that contains only some of the clauses. Each time it proposes an assignment, a checker finds constraints that the assignment violates and adds them as clauses. The loop repeats until the checker finds nothing or the solver proves the relaxed formula unsatisfiable.</p>
+
+<figure>
+<svg width="680" height="330" viewBox="0 0 680 330" font-family="Inter" font-size="13">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#445"/></marker></defs>
+  <rect x="40" y="40" width="200" height="64" rx="8" fill="#e9f0fa" stroke="#2f5d9e"/>
+  <text x="140" y="66" text-anchor="middle" font-weight="700">CaDiCaL</text>
+  <text x="140" y="86" text-anchor="middle">solve the clauses so far</text>
+  <rect x="440" y="40" width="200" height="64" rx="8" fill="#f1f8f4" stroke="#2e7d5b"/>
+  <text x="540" y="66" text-anchor="middle" font-weight="700">Build the graph</text>
+  <text x="540" y="86" text-anchor="middle">set every pair of each true orbit</text>
+  <rect x="440" y="200" width="200" height="64" rx="8" fill="#f7f3fb" stroke="#7a4fa3"/>
+  <text x="540" y="226" text-anchor="middle" font-weight="700">Kernel: list_sets</text>
+  <text x="540" y="246" text-anchor="middle">≤ 200 violated K_r and I_s</text>
+  <rect x="40" y="200" width="200" height="64" rx="8" fill="#fcf5ee" stroke="#b5651d"/>
+  <text x="140" y="226" text-anchor="middle" font-weight="700">Add clauses</text>
+  <text x="140" y="246" text-anchor="middle">one per new set, over orbits</text>
+  <path d="M240,72 L436,72" stroke="#445" stroke-width="1.8" marker-end="url(#ah)"/>
+  <text x="338" y="64" text-anchor="middle" fill="#445">model (true orbits)</text>
+  <path d="M540,104 L540,196" stroke="#445" stroke-width="1.8" marker-end="url(#ah)"/>
+  <text x="548" y="155" fill="#445">rows</text>
+  <path d="M440,232 L244,232" stroke="#445" stroke-width="1.8" marker-end="url(#ah)"/>
+  <text x="342" y="224" text-anchor="middle" fill="#445">violated vertex sets</text>
+  <path d="M140,200 L140,108" stroke="#445" stroke-width="1.8" marker-end="url(#ah)"/>
+  <text x="148" y="158" fill="#445">re-solve</text>
+  <text x="140" y="24" text-anchor="middle" fill="#c0392b" font-weight="700">UNSAT → the family is empty</text>
+  <text x="540" y="300" text-anchor="middle" fill="#2e7d5b" font-weight="700">no violation → verify twice → witness</text>
+  <text x="140" y="300" text-anchor="middle" fill="#7d5410" font-weight="700">budget spent → undecided</text>
+</svg>
+<figcaption><b>Figure 8.</b> The CEGAR loop of <code>sat_search.py</code> and <code>subproblem.py</code>. The SAT solver only ever sees the clauses that some proposed graph has violated. The loop ends with a witness, a proof of emptiness, or an exhausted budget.</figcaption>
+</figure>
+
+<div class="algo"><div class="algo-title">Algorithm 6. CEGAR over orbit variables (solve_family)</div>
+<ol>
+<li>add the symmetry-breaking clauses of the family to the solver</li>
+<li>seen \(\leftarrow \emptyset\)</li>
+<li><span class="kw">loop</span></li>
+<li class="i1">status, model \(\leftarrow\) SOLVE() <span class="cm">— within the remaining budget</span></li>
+<li class="i1"><span class="kw">if</span> status is UNSAT <span class="kw">then return</span> "unsat" <span class="cm">— no graph of the family is good</span></li>
+<li class="i1"><span class="kw">if</span> status is BUDGET <span class="kw">then return</span> "timeout"</li>
+<li class="i1">\(G \leftarrow\) the graph whose edges are all pairs in the true orbits</li>
+<li class="i1">new \(\leftarrow 0\)</li>
+<li class="i1"><span class="kw">for each</span> \(S\) in LIST_SETS(\(G\), \(r\), cliques, 200) and \(T\) in LIST_SETS(\(G\), \(s\), independent, 200)</li>
+<li class="i2">\(X \leftarrow\) the set of orbit variables of the pairs inside the set</li>
+<li class="i2">clause \(\leftarrow \bigvee_{x \in X} \neg x\) for a clique, \(\bigvee_{x \in X} x\) for an independent set</li>
+<li class="i2"><span class="kw">if</span> clause \(\notin\) seen <span class="kw">then</span> add it to the solver and to seen; new \(\leftarrow\) new + 1</li>
+<li class="i1"><span class="kw">if</span> new \(= 0\) <span class="kw">then</span></li>
+<li class="i2">confirm with <code>ramsey_core</code> (and, in <code>subproblem.py</code>, with networkx) that \(G\) is good</li>
+<li class="i2"><span class="kw">return</span> "sat", \(G\)</li>
+</ol></div>
+
+<p>Why is the answer trustworthy? Every clause the loop adds is a true constraint on the family. A violated set in one graph of the family corresponds to a clause that every good graph in the family must satisfy. So the relaxed formula is implied by the full formula, and UNSAT for the relaxed formula proves UNSAT for the full one. A SAT answer is only accepted after independent verification. The loop also terminates, because there are finitely many distinct clauses and each iteration that does not finish adds at least one new clause.</p>
+
+<p>Orbit variables make the clauses stronger. A \(K_4\) has six pairs, but in a block-circulant family several of those pairs may lie in the same orbit. The clause then has fewer than six literals. A short clause rules out more assignments than a long one. In a circulant on \(\mathbb{Z}_{36}\), for example, a \(K_4\) on vertices \(0, 1, 2, 3\) uses only the distances 1, 2 and 3, and its clause is \(\neg x_1 \vee \neg x_2 \vee \neg x_3\). This single clause excludes every connection set that contains all three distances.</p>
+
+<h3 id="s22-3">22.3 Symmetry breaking</h3>
+
+<p>A block-circulant family often contains many copies of the same graph under relabelling. The solver wastes effort exploring each copy. <em>Symmetry-breaking clauses</em> remove copies while keeping at least one representative of every graph. The code adds two rules, both proved sound and both tested.</p>
+
+<p><strong>Rotation of a block.</strong> Rotating block \(j \ge 1\) by \(t\), the map \((j,a) \mapsto (j,a+t)\), sends the family to itself. It leaves every diagonal mask unchanged and shifts the difference mask \(S_{0j}\) by \(t\). If blocks 0 and \(j\) are joined at all, some rotation therefore puts difference 0 into \(S_{0j}\). The clause \(x_{0j,d} \Rightarrow x_{0j,0}\), written \(\neg x_{0j,d} \vee x_{0j,0}\), for each \(d \ge 1\), imposes that choice. The rule applies only to blocks that are fully kept, because a rotation of a partially deleted block changes which vertices are deleted.</p>
+
+<p><strong>Interchangeable blocks.</strong> Fully kept blocks \(1, \dots, k-1\) can be permuted among themselves. A permutation maps the family to itself and keeps the rotation rule intact. The code therefore requires the diagonal masks of consecutive fully kept blocks to be in lexicographic order, \(S_{jj} \le_{\text{lex}} S_{j'j'}\). The ordering is encoded with auxiliary "prefix equal so far" variables \(e_i\):
+\[ (\neg e_{i-1} \vee \neg a_i \vee b_i), \quad (\neg e_{i-1} \vee a_i \vee b_i \vee e_i), \quad (\neg e_{i-1} \vee \neg a_i \vee \neg b_i \vee e_i), \]
+where \(a_i\) and \(b_i\) are the \(i\)-th bits of the two masks and \(e_0\) is true. The first clause forbids \(a_i &gt; b_i\) while the prefixes are equal. The other two force \(e_i\) to be true when the prefixes are still equal after bit \(i\). The auxiliary variables are numbered above the orbit variables, and the code drops them from the model before building the graph.</p>
+
+<p>The test <code>test_symmetry_breaking_sound</code> checks on random small cells that adding these clauses never changes a SAT answer into UNSAT. An offline sweep of 287 cells found no mismatch. The effect was large: \((4,6;35)\) on three blocks of 12 went from a timeout at 90 seconds to UNSAT in 62 seconds, and \((4,6;36)\) on the same layout went from a timeout to UNSAT in 16 seconds.</p>
+
+<h3 id="s22-4">22.4 Extension mode</h3>
+
+<p>The second family in <code>sat_search.py</code> starts from a known good graph. The <code>Extension</code> family takes an \((r,s)\)-good graph on \(n_0\) vertices and adds \(t\) new vertices. Only the pairs that touch a new vertex are variables, one variable per pair. The fixed part is good, so every violation must use at least one free pair, and every clause is over free variables only.</p>
+
+<p>Adding one vertex to a record graph is usually impossible, so the useful move deletes first. The move <em>delete \(d\), add \(d+1\)</em> removes \(d\) vertices from a good graph on \(n_0 = L-1\) vertices and asks for \(d+1\) new vertices, giving a graph on \(L\) vertices. It has \((d+1)(n_0-d) + \binom{d+1}{2}\) free pairs. Each attempt picks a random deletion set, and the command-line tool runs many attempts in parallel, logging every deletion set that runs out of time so that it can be retried later.</p>
+
+<div class="box ex"><div class="tag">Results of the extension mode</div>
+<ul>
+<li>Adding one vertex to each of Exoo's 37 \((4,6;35)\) graphs: all UNSAT, in 0.1 seconds in total.</li>
+<li>Deleting 7 random vertices and adding 8, 20 attempts on each of the 37 graphs: 698 UNSAT, 42 undecided at 60 seconds, no graph found. The 42 undecided deletion sets were not logged, because the logging was added after this campaign started.</li>
+<li>Repair capacity: about 224 free pairs (\(d = 6\)) are decided in under a second. At 279 free pairs (\(d = 8\)) results are mixed, and at 330 (\(d = 10\)) the solver times out at 120 seconds.</li>
+<li>AlphaEvolve's \((3,13;60)\) graph: one new vertex is impossible. Delete \(d\) and add \(d+1\) is impossible for \(d = 1\) to \(6\), with three random deletions each, all decided in under 2 seconds. At \(d = 8\) (495 free pairs) the solver runs out of budget at 120 seconds.</li>
+</ul>
+</div>
+
+<h3 id="s22-5">22.5 The layout campaign</h3>
+
+<p>With CaDiCaL installed, the tool swept every block layout with \(N \in [n, n+6]\) for the four open cells. Each layout had 20 minutes, with 6 layouts in parallel. In the table, "circ" means a single circulant block and "a×b" means a blocks of b vertices. Numbers in brackets are SAT variables.</p>
+
+<table>
+<tr><th>Cell</th><th>Proven empty (UNSAT)</th><th>Undecided at 20 minutes</th></tr>
+<tr><td>\(R(4,6;36)\)</td><td>circ \(N = 36..42\), 2×18, 2×19, 2×20, 2×21, 3×12, 3×14 (13 of 21)</td><td>3×13 (57), 4×9 (70), 4×10 (80), 5×8 (100), 6×6 (108), 6×7 (123), 7×6 (147), 8×5 (156)</td></tr>
+<tr><td>\(R(3,10;40)\)</td><td>circ \(N = 40..46\), 2×20, 2×21, 2×22, 2×23, 3×14, 3×15, 4×10 (14 of 20)</td><td>4×11 (86), 5×8 (100), 5×9 (110), 6×7 (123), 7×6 (147), 8×5 (156)</td></tr>
+<tr><td>\(R(3,11;47)\)</td><td>circ \(N = 47..53\), 2×24, 2×25 (9 of 18)</td><td>2×26 (52), 3×16 (72), 3×17 (75), 4×12 (96), 4×13 (102), 5×10 (125), 6×8 (144), 7×7 (168), 8×6 (192)</td></tr>
+<tr><td>\(R(3,13;61)\)</td><td>circ \(N = 61..64\) (4 of 10)</td><td>2×31 (61), 2×32 (64), 3×21 (93), 4×16 (128), 7×9 (217), 8×8 (256)</td></tr>
+</table>
+
+<p>The largest layout proven empty had 80 variables (\(R(3,10)\), 4×10, 574 seconds). Above about 60 variables most layouts stayed undecided. A probe at the known size \((4,6;35)\) found circulants, two-block layouts and 3×12 all UNSAT there too. The 37 known 35-vertex graphs therefore lie outside the small symmetric layouts, and a 36-vertex graph, if one exists, is unlikely to sit inside them either.</p>
+
+<div class="box warn"><div class="tag">What UNSAT means with deleted vertices</div>
+<p>When \(N &gt; n\), the family keeps the first \(n\) of the \(N\) vertices. UNSAT then proves that no graph of the form "block-circulant on \(N\), minus the last \(N-n\) vertices" is good. It says nothing about deleting a different set of vertices. Any certificate derived from such a result must record the deletion pattern. The subproblem format of Stage 4 records it automatically, because it lists the pairs explicitly.</p>
+</div>
+
+<h3 id="s22-6">22.6 The undecided layouts and the cluster plan</h3>
+
+<p>The 29 undecided layouts are saved in <a href="../shinka-cdes/examples/ramsey_search/results/sat/undecided_layouts.json">results/sat/undecided_layouts.json</a>, sorted by number of variables. Each entry records the cell, \(n\), \(k\), \(m\), the number of variables, the time already spent, the iterations and clauses reached, and the log it came from. The plan is to run them on the Slurm cluster with long time limits, one array task per layout, smallest first. The kernel must be compiled on a compute node, because a binary built with <code>-march=native</code> on a login node may crash on an older compute node. This sweep is pending. Any layout it proves empty becomes a certificate. Any layout it solves is a new lower bound.</p>
+
+<h3 id="s22-7">22.7 What Stage 3 established</h3>
+<ul>
+<li>Small symmetric layouts are exhausted for all four open cells. Every circulant and most two-block layouts are proven empty.</li>
+<li>The remaining space lies in larger layouts and in partly symmetric graphs. Plain SAT stalls at about 60 group variables when groups are large, and at about 250 to 300 free pairs when most of the graph is fixed.</li>
+<li>SAT is fast and exact on subproblems of the right size. It needs something to choose those subproblems.</li>
+</ul>
+
+<h2 id="s23">23. Stage 4: evolving subproblem generators</h2>
+
+<h3 id="s23-1">23.1 The idea</h3>
+
+<p>Stage 3 left a division of labour in plain view. The SAT solver is excellent at deciding a well-chosen region of the search space. It has no idea which region to choose. Choosing regions is a creative, heuristic task, and LLM-driven evolution is good at heuristic tasks. Stage 4 therefore splits the work. The LLM evolves a short function, <code>generate(ctx)</code>, that returns a list of <em>subproblem specifications</em>. A fixed harness solves each specification exactly with SAT, stores every proof, and scores the outcome. The LLM no longer writes search code. It only decides where the exact search looks.</p>
+
+<p>Several other combinations of evolution and SAT were considered. The LLM could evolve SAT-side heuristics, such as symmetry rules and the choice of which violations become clauses, scored by conflicts on layouts with known answers. It could evolve a free-form solver that may call SAT as a tool. That design is the closest to the AlphaEvolve setup, and it risks repeating the failure of Stage 2. SAT could also serve as a "seed factory" that enumerates good graphs one or two sizes below the target. The subproblem generator came first for two reasons. Both existing SAT modes of Stage 3, block layouts and extensions, are already hand-written generators. And a generator is data-producing code of 30 to 100 lines, so a mutation cannot break the solver or the verifier.</p>
+
+<h3 id="s23-2">23.2 What a subproblem is</h3>
+
+<div class="box def"><div class="tag">Definition 23.1 (subproblem)</div>
+<p>A <em>subproblem</em> on \(n\) vertices is a partition of the \(\binom{n}{2}\) vertex pairs into three parts:</p>
+<ul>
+<li>a set \(F^{+}\) of <em>fixed edges</em>;</li>
+<li>a set \(F^{-}\) of <em>fixed non-edges</em>;</li>
+<li>disjoint nonempty <em>groups</em> \(G_1, \dots, G_g\). Each group is one SAT variable \(x_i\). All pairs in \(G_i\) are edges when \(x_i\) is true and non-edges when it is false.</li>
+</ul>
+<p>Every pair must be in exactly one of these parts. The <em>family</em> of the subproblem is the set of \(2^g\) graphs obtained by choosing the group variables. A subproblem may also carry extra CNF clauses over the group variables, with auxiliary variables numbered above \(g\). The field <code>clauses_kind</code> says what the clauses mean. With <code>"symmetry"</code>, the clauses are sound symmetry breaking, and UNSAT still proves the whole family empty. With <code>"restriction"</code>, the clauses are arbitrary constraints, and UNSAT only proves that the restricted set is empty.</p>
+</div>
+
+<p>A subproblem may also carry a <em>hint</em>, a graph on \(n\) vertices. The hint changes only where the SAT solver starts. It never changes whether a good graph exists.</p>
+
+<p>The definition covers everything from Stage 3 and everything in between. A block-circulant layout fixes nothing and has a few large groups: its orbits. An extension fixes the old graph and has one singleton group per new pair. A <em>repair</em> takes a near-miss graph, keeps most of it fixed, and frees every pair that touches a chosen set of vertices. A partly symmetric design might keep a circulant core and leave a few vertices completely free. Figure 9 shows three of these shapes as adjacency matrices.</p>
+
+<figure>
+  <div class="row">
+    <div><canvas id="sp-bc" width="230" height="230"></canvas><div style="font:600 13px Inter">block-circulant 2×9</div></div>
+    <div><canvas id="sp-ext" width="230" height="230"></canvas><div style="font:600 13px Inter">extension: 14 fixed + 4 new</div></div>
+    <div><canvas id="sp-rep" width="230" height="230"></canvas><div style="font:600 13px Inter">repair: vertices 3, 9, 14 freed</div></div>
+  </div>
+  <div style="margin-top:8px"><button class="preset" id="sp-rand" style="font:600 12px Inter;padding:4px 8px">re-randomise</button></div>
+  <figcaption><b>Figure 9 (interactive).</b> Three subproblems on 18 vertices as adjacency matrices. Dark grey cells are fixed edges, white cells are fixed non-edges, and coloured cells are free pairs. Cells of the same colour belong to the same group and share one SAT variable. The block layout has 2·4 + 9 = 17 groups covering all 153 pairs. The extension has 62 singleton groups. The repair has 48 singleton groups around the three freed vertices.</figcaption>
+</figure>
+
+<p>A generator returns each subproblem as a plain dictionary, so it can be stored, hashed, and sent between processes. The helper <code>sp_lib.free_vertices</code> produces dictionaries such as this one (shortened):</p>
+
+<pre><code class="language-python">{
+  "n": 36,
+  "groups": [[[0, 3]], [[1, 3]], [[2, 3]], ...],      # one list of pairs per SAT variable
+  "fixed_edges":    [[0, 1], [0, 5], ...],
+  "fixed_nonedges": [[0, 2], [0, 4], ...],
+  "clauses": [],                                       # extra CNF over group variables
+  "clauses_kind": "symmetry",                          # or "restriction"
+  "label": "repair_v17_0",
+  "hint": "c????..."                                   # optional, graph6 text
+}</code></pre>
+
+<p>The class <code>Subproblem</code> in <a href="../shinka-cdes/examples/ramsey_search/subproblem.py">subproblem.py</a> validates a dictionary on construction. It rejects a pair that is covered twice, a pair that is not covered at all, an empty group, a loop, and a vertex outside \(0..n-1\). Two class methods build the Stage 3 families: <code>Subproblem.block_circulant(k, m, n)</code> and <code>Subproblem.extension(base_rows, t)</code>.</p>
+
+<h3 id="s23-3">23.3 Solving one subproblem</h3>
+
+<p>The function <code>subproblem.solve(sp, r, s, conflicts, ...)</code> runs the CEGAR loop of Algorithm 6 on a subproblem. It differs from <code>sat_search.py</code> in five ways.</p>
+
+<div class="algo"><div class="algo-title">Algorithm 7. Solve a subproblem (subproblem.solve)</div>
+<ol>
+<li><span class="kw">if</span> the certificate store already answers this spec <span class="kw">then return</span> the stored answer</li>
+<li><span class="kw">if</span> the fixed edges alone contain a \(K_r\) <span class="kw">then return</span> UNSAT</li>
+<li><span class="kw">if</span> a hint is given: add the tautology \(x_i \vee \neg x_i\) for every group; set each group's phase to its majority value in the hint</li>
+<li>add the spec's own clauses; optionally add degree constraints</li>
+<li><span class="kw">loop</span></li>
+<li class="i1">status, model \(\leftarrow\) SOLVE(remaining conflict budget)</li>
+<li class="i1"><span class="kw">if</span> status is UNSAT <span class="kw">then</span> record and <span class="kw">return</span> UNSAT</li>
+<li class="i1"><span class="kw">if</span> status is BUDGET <span class="kw">then</span> record and <span class="kw">return</span> BUDGET with the best near miss</li>
+<li class="i1">\(G \leftarrow\) fixed edges plus every pair of every true group</li>
+<li class="i1">list violated sets; <span class="kw">if</span> one lies entirely in fixed pairs <span class="kw">then return</span> UNSAT</li>
+<li class="i1">add one clause per new set over its group variables</li>
+<li class="i1">remember \(G\) if its violation count is the lowest so far</li>
+<li class="i1"><span class="kw">if</span> no new clause: verify \(G\) with <code>ramsey_core</code> <span class="kw">and</span> networkx; record and <span class="kw">return</span> SAT</li>
+</ol></div>
+
+<p><strong>A deterministic conflict budget.</strong> The budget counts conflicts, so the same subproblem always gets the same answer, on any machine and under any load. Stage 1 and Stage 2 timed solvers in CPU seconds, and their scores were noisy as a result. An optional wall-clock cap exists for interactive use. The evaluator does not use it.</p>
+
+<p><strong>Early emptiness.</strong> If the fixed edges already contain a \(K_r\), no choice of the groups can remove it, and the spec is empty without any search. The same holds when the loop finds a violated set made only of fixed pairs. A fixed independent set is detected at that point too.</p>
+
+<p><strong>Hint phases.</strong> When a spec has a hint, the solver's first proposal should be the hint graph itself. A repair then starts at its near miss and can only improve on it. CaDiCaL takes initial values through <code>set_phases</code>. Two pitfalls made this ineffective at first, and both are now handled. A phase given for a variable that the solver has not yet seen is silently dropped. And a variable that appears in no clause comes back false in every model. The fix registers every group variable with a tautology clause before setting the phases. After the fix, the first near miss of a repair equals the hint's violation count. In one measured case it was 42 violations instead of 116.</p>
+
+<p><strong>Degree bounds.</strong> With <code>degree=True</code>, the solver adds Lemma 2.2's bounds \(n - R(r,s-1) \le \deg(v) \le R(r-1,s) - 1\) for every vertex as cardinality constraints. They are encoded as totalizer circuits with <code>pysat.card.CardEnc</code>, and the fixed edges at each vertex are subtracted first. The bounds are sound for any valid upper bounds. On five layouts with known answers they changed the conflict count by no more than 15% in either direction and often slowed the solver down. They are therefore off by default.</p>
+
+<p><strong>Near misses.</strong> When the budget runs out, the result includes the proposed graph with the fewest violations seen during the loop, as <code>best_violations</code> and <code>best_graph6</code>. The evaluator scores this number, and later generators receive these graphs as starting points.</p>
+
+<h3 id="s23-4">23.4 The certificate store</h3>
+
+<p>Every result goes into a SQLite database, the <em>certificate store</em>, implemented by <code>CertStore</code> in <span class="kbd-file">subproblem.py</span>. One store is shared by a whole evolution run (<span class="kbd-file">results/results_gen/certs.sqlite</span> for the current run). Several solver processes write to it at once, so the connection waits up to 120 seconds for a lock. SQLite is a single-file relational database, and Python's standard library includes a driver for it.</p>
+
+<table>
+<tr><th>Column</th><th>Meaning</th></tr>
+<tr><td><code>key</code></td><td>SHA-256 hash of a canonical form of the spec (see below)</td></tr>
+<tr><td><code>r</code>, <code>s</code>, <code>n</code></td><td>the cell and the number of vertices; <code>(key, r, s)</code> is the primary key</td></tr>
+<tr><td><code>status</code></td><td><code>sat</code>, <code>unsat</code> or <code>budget</code></td></tr>
+<tr><td><code>family_empty</code></td><td>1 when the status is UNSAT and the spec has no clauses or only symmetry clauses, so the whole groups-plus-fixed family is empty</td></tr>
+<tr><td><code>conflicts</code>, <code>budget</code></td><td>conflicts used, and the budget the spec was given</td></tr>
+<tr><td><code>spec</code>, <code>result</code></td><td>the spec and the full result, as JSON</td></tr>
+<tr><td><code>created</code></td><td>a timestamp</td></tr>
+</table>
+
+<p><strong>The key.</strong> The key is a hash of the spec in a canonical form at the given vertex labels. Pairs inside a group are sorted, groups are sorted, clause variables are renumbered to match the sorted groups, and the clauses are sorted. The hint enters the key only when present, because a budget-out depends on the hint while SAT and UNSAT answers do not. The key is not invariant under relabelling the vertices. Two specs that differ only by a vertex permutation get different keys. Computing a relabelling-invariant form needs a canonical labelling tool such as nauty. The project does not use nauty yet.</p>
+
+<p><strong>Lookup.</strong> Before solving, <code>solve</code> asks the store. A stored SAT or UNSAT answer for the same key is returned directly. A stored budget-out is returned only if its budget was at least as large as the new request's budget, because a larger budget might decide the spec. If no exact match exists, the store scans the UNSAT rows with <code>family_empty = 1</code> for the same cell and \(n\), and checks whether the new spec <em>refines</em> one of them.</p>
+
+<div class="box thm"><div class="tag">Lemma 23.2 (refinement)</div>
+<p>Say that spec \(P\) <em>refines</em> spec \(Q\) on the same \(n\) when (a) every fixed edge of \(Q\) is a fixed edge of \(P\), (b) every fixed non-edge of \(Q\) is a fixed non-edge of \(P\), and (c) for every group of \(Q\), all its pairs have the same state in \(P\): they lie in one group of \(P\), or they are all fixed to the same value. Then every graph in the family of \(P\) is in the family of \(Q\). If \(Q\)'s family is empty, so is \(P\)'s.</p>
+</div>
+
+<p>Proof: take any graph \(H\) in \(P\)'s family. By (a) and (b) it agrees with \(Q\)'s fixed pairs. By (c), within each group of \(Q\) all pairs of \(H\) have the same value, so setting that group variable to that value reproduces \(H\) in \(Q\)'s family. In words, a refinement fixes more pairs or merges more pairs together, and both operations can only shrink the family.</p>
+
+<figure>
+<svg width="600" height="250" viewBox="0 0 600 250" font-family="Inter" font-size="13">
+  <rect x="20" y="20" width="560" height="210" rx="14" fill="#f2f6fc" stroke="#2f5d9e"/>
+  <text x="40" y="44" font-weight="700" fill="#2f5d9e">Q: block layout 3×12 on 36 vertices, 54 groups — proven UNSAT, family_empty = 1</text>
+  <rect x="50" y="70" width="230" height="130" rx="12" fill="#fff" stroke="#7a4fa3"/>
+  <text x="65" y="94" font-weight="700" fill="#7a4fa3">P₁: Q with orbit x₇ fixed true</text>
+  <text x="65" y="116">a refinement: answered from the</text>
+  <text x="65" y="134">store with no SAT call</text>
+  <rect x="310" y="70" width="250" height="130" rx="12" fill="#fff" stroke="#7a4fa3"/>
+  <text x="325" y="94" font-weight="700" fill="#7a4fa3">P₂: Q with orbits x₃ and x₉ merged</text>
+  <text x="325" y="116">also a refinement: one variable now</text>
+  <text x="325" y="134">covers both orbits</text>
+  <text x="300" y="220" text-anchor="middle" fill="#555">A spec that splits a group of Q into two variables is not a refinement and must be solved.</text>
+</svg>
+<figcaption><b>Figure 10.</b> Refinement. Fixing pairs or merging groups of an empty family gives specs whose families are subsets, so they are empty too. The store answers them from the stored proof.</figcaption>
+</figure>
+
+<div class="box warn"><div class="tag">Limits of the current store</div>
+<ul>
+<li>Matching is exact at the given labels. A relabelled copy of an empty family is solved again.</li>
+<li>Heredity is not yet exploited across sizes. If every graph of a spec on \(n\) vertices is bad, then every spec on \(n+1\) vertices whose restriction to the first \(n\) vertices refines it is also empty. The store does not check this.</li>
+<li>The refinement scan reads every empty family of the same cell and size, so it grows linearly with the store.</li>
+<li>UNSAT answers are not stored with checkable proofs. CaDiCaL can emit DRAT proofs, and an independent checker could verify them.</li>
+</ul>
+</div>
+
+<h3 id="s23-5">23.5 The generator and its context</h3>
+
+<p>The evolved program defines <code>generate(ctx)</code> between the EVOLVE-BLOCK markers. The harness <a href="../shinka-cdes/examples/ramsey_search/gen_runner.py">gen_runner.py</a> runs it once per rung in a separate process, under a CPU budget enforced with <code>ITIMER_PROF</code> and a <code>BaseException</code>, exactly as in Stage 1. If the budget runs out inside <code>generate</code>, the harness uses <code>ctx.partial</code> when the generator has set it. The generator never sees the SAT solver, the scoring or the store directly. It reads a <code>GenContext</code>:</p>
+
+<table>
+<tr><th>Field</th><th>Meaning</th></tr>
+<tr><td><code>r</code>, <code>s</code>, <code>n</code></td><td>the cell and the rung</td></tr>
+<tr><td><code>seed</code></td><td>the only source of randomness the generator may use</td></tr>
+<tr><td><code>max_subproblems</code></td><td>how many specs will be solved (6 in the current config); extras are ignored</td></tr>
+<tr><td><code>conflicts</code></td><td>the SAT conflict budget per spec (500,000)</td></tr>
+<tr><td><code>budget</code>, <code>time_left()</code></td><td>CPU seconds for <code>generate</code> (60)</td></tr>
+<tr><td><code>seeds</code></td><td>good graphs on fewer vertices, largest first: witnesses from lower rungs, plus known records when seeds are enabled</td></tr>
+<tr><td><code>near_misses</code></td><td>up to five <code>(rows, violations)</code> pairs: the best budget-out graphs at this \(n\) from any earlier generation</td></tr>
+<tr><td><code>tried</code></td><td>up to 40 recent results at this \(n\): label, status and number of groups</td></tr>
+<tr><td><code>kernel</code></td><td>the compiled kernel, for the generator's own computations</td></tr>
+<tr><td><code>log(**numbers)</code>, <code>partial</code></td><td>statistics for the feedback, and a fallback list of specs</td></tr>
+</table>
+
+<p>Generators build specs with the helpers in <a href="../shinka-cdes/examples/ramsey_search/sp_lib.py">sp_lib.py</a>:</p>
+
+<table>
+<tr><th>Helper</th><th>What it builds</th></tr>
+<tr><td><code>block_circulant(k, m, n)</code></td><td>the block layout of Section 16, with symmetry-breaking clauses</td></tr>
+<tr><td><code>cyclic_orbits(N, n, multipliers)</code></td><td>a circulant whose distances are tied together by multiplication with units modulo \(N\): a Cayley graph with extra symmetry and fewer variables</td></tr>
+<tr><td><code>extend(rows, drop, add)</code></td><td>delete <code>drop</code> vertices from a graph and add <code>add</code> free vertices</td></tr>
+<tr><td><code>free_vertices(rows, verts)</code>, <code>free_pairs(rows, pairs)</code></td><td>repairs: keep a graph and free the given pairs, with the graph as hint</td></tr>
+<tr><td><code>violations</code>, <code>count_violations</code></td><td>violated sets and counts of a graph</td></tr>
+<tr><td><code>local_search(r, s, n, steps, seed, start)</code></td><td>a kernel tabu search that produces near misses to repair</td></tr>
+<tr><td><code>cover_vertices(sets, limit, rng)</code></td><td>a greedy small vertex set that touches every given violated set</td></tr>
+<tr><td><code>induced</code>, <code>degree_bounds</code></td><td>utilities</td></tr>
+</table>
+
+<p>The contract in <span class="kbd-file">run_evo.py</span> (<code>GEN_CDES_CONTRACT</code>) requires that the generator keep the markers and signature, return valid specs, work for any \(r, s \ge 3\) and \(n \le 64\), respect the CPU budget, seed all randomness from <code>ctx.seed</code>, use only the standard library and <code>sp_lib</code>, and never hard-code graphs or tables keyed on the cell.</p>
+
+<h3 id="s23-6">23.6 Evaluation and scoring</h3>
+
+<p>The evaluator <a href="../shinka-cdes/examples/ramsey_search/gen_evaluate.py">gen_evaluate.py</a> climbs the rungs \(n = L-2, L-1, L\) of each configured cell in order.</p>
+
+<div class="algo"><div class="algo-title">Algorithm 8. Evaluate a generator (gen_evaluate.evaluate)</div>
+<ol>
+<li>total \(\leftarrow 0\)</li>
+<li><span class="kw">for each</span> cell \((r,s)\) with bound \(L\); found \(\leftarrow\) {}</li>
+<li class="i1"><span class="kw">for</span> \(n\) <span class="kw">in</span> \(L-2, L-1, L\)</li>
+<li class="i2">seeds \(\leftarrow\) witnesses in found with fewer than \(n\) vertices, plus known records if enabled</li>
+<li class="i2">tried, near_misses \(\leftarrow\) read from the certificate store for \((r,s,n)\)</li>
+<li class="i2">specs \(\leftarrow\) run <code>generate(ctx)</code> in a CPU-limited process; keep the first 6</li>
+<li class="i2">solve the specs in parallel (4 workers) with <code>subproblem.solve</code>, each under 500,000 conflicts, through the store</li>
+<li class="i2"><span class="kw">if</span> some spec returned a witness \(W\) <span class="kw">then</span> value \(\leftarrow 1\); found[\(n\)] \(\leftarrow W\)</li>
+<li class="i2"><span class="kw">else</span> \(v \leftarrow\) fewest best_violations among budget-outs; value \(\leftarrow 0.5\,(1+v)^{-1/3}\), or 0 if no spec ran out of budget</li>
+<li class="i2">total \(\leftarrow\) total + weight(\(n\)) · value <span class="cm">— weights 1, 2, 4</span></li>
+<li><span class="kw">return</span> total, or 0 if generate() failed on any rung</li>
+</ol></div>
+
+<p>The near-miss credit \(0.5\,e^{-\ln(1+v)/3}\) simplifies to \(0.5\,(1+v)^{-1/3}\). It is 0.5 at \(v = 0\) in principle, 0.25 at \(v = 7\), and 0.19 at \(v = 17\). A witness at a rung earns 1.0 and becomes a seed for the next rung. The maximum per cell is \(1 + 2 + 4 = 7\). A witness at the top rung is a new lower bound and is also written to <span class="kbd-file">FRONTIER_HITS.json</span>. The evaluation is deterministic for a given program and store state, because budgets count conflicts and the generator's randomness comes from <code>ctx.seed</code>.</p>
+
+<p>The text feedback lists every spec with its status, its numbers of groups and fixed pairs, the conflicts used, and the best violation count. Here is a real excerpt from the seed generator's evaluation:</p>
+
+<pre><code class="language-plaintext">R(4,6;35) [open] value 0.167 x weight 2; 6 specs; generator log {'extensions': 0, 'repairs': 1}
+  - repair_v26_0: budget; groups=295 fixed_pairs=300 conflicts=500003 best_violations=26
+  - bc_k1_m35_N35_n35: unsat; groups=17 fixed_pairs=0 conflicts=338
+  - bc_k1_m36_N36_n35: unsat; groups=18 fixed_pairs=0 conflicts=199
+  ...
+Certificate store: 41 subproblems proven empty, 2 undecided at budget, 0 with witnesses</code></pre>
+
+<p>The config <a href="../shinka-cdes/examples/ramsey_search/gen.yaml">gen.yaml</a> sets <code>task: generator</code>. <span class="kbd-file">run_evo.py</span> then uses the generator system message and contract, and calls <span class="kbd-file">gen_evaluate.py</span>. Its <code>gen_env</code> section sets the environment variables of the evaluator: cell 4,6; rungs \(-2, -1, 0\); no known seeds; 500,000 conflicts; 6 specs; 60 CPU seconds; 4 workers; and the store path.</p>
+
+<h3 id="s23-7">23.7 The seed generator</h3>
+
+<p>The seed, <a href="../shinka-cdes/examples/ramsey_search/initial_generator.py">initial_generator.py</a>, mixes three kinds of spec.</p>
+<ol>
+  <li><strong>Extensions.</strong> When a seed graph on \(n-1\) vertices exists, delete 4 to 6 random vertices and add one more than were deleted. This gives roughly 150 to 250 free pairs.</li>
+  <li><strong>Repairs.</strong> Take the best stored near misses, plus a fresh near miss from <code>sp_lib.local_search</code> run for most of the CPU budget. Find a set of at most 10 vertices that touches every violated set, pad it with random vertices to 10, and free every pair that touches them. If no such cover exists, skip the near miss. A violation left entirely inside fixed pairs would make the spec trivially empty.</li>
+  <li><strong>Layouts.</strong> Fill the remaining slots with block-circulant layouts of at most 90 variables that do not yet appear in <code>ctx.tried</code>.</li>
+</ol>
+
+<p>On \(R(4,6)\) with the <span class="kbd-file">gen.yaml</span> settings, the seed scores <strong>0.524</strong> in about 5.5 minutes of wall time. Its repairs run out of budget at 34 and 35 vertices with 17 and 26 violations, and its repair at 36 vertices is proven empty. Its other five slots per rung go to single-circulant layouts, all proven empty in under 500 conflicts. The score is \(1 \times 0.191 + 2 \times 0.167 + 4 \times 0 = 0.524\).</p>
+
+<h3 id="s23-8">23.8 Measurements made while building the harness</h3>
+
+<table>
+<tr><th>Question</th><th>Answer</th></tr>
+<tr><td>Do degree bounds help?</td><td>No. Conflicts changed by no more than 15% on five layouts with known answers, and time was often worse.</td></tr>
+<tr><td>Does a hint help repairs?</td><td>Yes, once phases are set after the variables exist. The first near miss equals the hint (42 against 116 without). One repair took 9 s instead of 33 s.</td></tr>
+<tr><td>Is <code>subproblem.solve</code> slower than <code>sat_search.py</code>?</td><td>No. On an idle machine both reach about 3,100 iterations and 280,000 clauses on \(R(3,10;40)\) 3×14 in 150 s.</td></tr>
+<tr><td>Does AlphaEvolve's \((3,13;60)\) graph extend to 61?</td><td>Not within reach: impossible for \(d \le 6\), budget-out at \(d = 8\) (Section 22.4).</td></tr>
+</table>
+
+<h3 id="s23-9">23.9 The first generator evolution run</h3>
+
+<p>The first run with <span class="kbd-file">gen.yaml</span> is in progress in <span class="kbd-file">results/results_gen</span>. At the time of writing it has evaluated eight programs. The table lists the per-rung values and the combined score.</p>
+
+<table>
+<tr><th class="num">Gen</th><th class="num">Score</th><th>n = 34 (weight 1)</th><th>n = 35 (weight 2)</th><th>n = 36 (weight 4)</th><th>What the specs were</th></tr>
+<tr><td class="num">0</td><td class="num">0.524</td><td>0.191 (v = 17)</td><td>0.167 (v = 26)</td><td>0 (all UNSAT)</td><td>seed: one repair + circulants</td></tr>
+<tr><td class="num">1</td><td class="num">0</td><td>0</td><td>0</td><td>0 (no specs)</td><td>small repairs, all UNSAT</td></tr>
+<tr><td class="num">2</td><td class="num">0</td><td>0</td><td>0</td><td>0</td><td>repairs and layouts, all UNSAT</td></tr>
+<tr><td class="num">3</td><td class="num">0.919</td><td>0</td><td>0.159 (v = 30)</td><td>0.150 (v = 36)</td><td>3×12 and 3×13 layouts, budget-outs</td></tr>
+<tr><td class="num">5</td><td class="num">1.322</td><td>0.167 (v = 26)</td><td>0.203 (v = 14)</td><td>0.187 (v = 18)</td><td>layouts up to 85 variables: 4×9, 4×10, 5×7</td></tr>
+<tr><td class="num">6</td><td class="num">0</td><td>0</td><td>0</td><td>0</td><td>repairs with 6 to 9 freed vertices, all UNSAT</td></tr>
+<tr><td class="num">7</td><td class="num">0</td><td>0</td><td>0</td><td>0</td><td>repairs, all UNSAT (several answered from the store)</td></tr>
+</table>
+
+<p>The store for this run now holds 80 UNSAT results and 27 budget-outs across the three rungs. Three observations stand out.</p>
+
+<p><strong>Repairs of local-search near misses are usually empty.</strong> Generations 1, 2, 6 and 7 proposed repairs that free 4 to 9 vertices around a near miss with 14 to 56 violations. CaDiCaL proved all of them empty, most within a few thousand conflicts. A near miss from local search is a local optimum, and the evidence says that the neighbourhood of such a graph, even with up to 9 vertices re-solved, contains no good graph. Each proof is a certificate and is never re-solved, but none earns a point.</p>
+
+<p><strong>The score rewards running out of budget.</strong> A spec earns near-miss credit only when it ends in a budget-out, because only then does it report <code>best_violations</code>. A UNSAT proof earns nothing. Generation 5 found the best score by filling its slots with large block layouts that SAT cannot decide within 500,000 conflicts. Its best near miss, 14 violations at \(n = 35\), came from the 5×7 layout with 85 variables. This behaviour is a rational response to the scoring rule. It also exposes a gap in the scoring. The run does not yet reward settling regions of the search space.</p>
+
+<p><strong>Generators use little of their CPU budget.</strong> The evolved generators spend 8 to 12 seconds of the 60 available, so they produce near misses with short local searches. The seed spent 57 seconds.</p>
+
+<p>These observations feed directly into the first items of Part V.</p>
+
+<!-- ====================================================================== PART V -->
+<h1 class="part" id="part5">Part V. Where to contribute</h1>
+
+<h2 id="s24">24. Open directions</h2>
+
+<p>The directions below are ordered roughly by how directly they follow from the evidence in Part IV. Each one names a starting point in the code. None of them has been tried yet unless the text says so.</p>
+
+<h3 id="s24-1">24.1 Reward proofs as well as near misses</h3>
+<div class="box idea"><div class="tag">Direction</div>
+<p>The generator score gives nothing for a UNSAT proof, so evolution drifts toward specs that run out of budget (Section 23.9). A better rule would give each proof credit for the part of the search space it removes. One option credits a proof by the number of group variables in the emptied family. That number is the base-2 logarithm of how many graphs the proof rules out. Another credits the conflicts a proof needed, because a proof that took effort was not obvious. A small penalty for specs answered from the store would discourage re-proposals. The rule must still rank a witness far above any amount of proof credit.</p>
+<p><em>Start in:</em> the computation of <code>value</code> in <code>gen_evaluate.evaluate</code>.</p>
+</div>
+
+<h3 id="s24-2">24.2 Partly symmetric subproblems</h3>
+<div class="box idea"><div class="tag">Direction</div>
+<p>Full block layouts above 60 variables are too large for SAT, and repairs around local-search near misses are empty. The unexplored middle ground is <em>partly symmetric</em> specs. Examples include a block-circulant core on \(n - t\) vertices with \(t\) completely free vertices, block layouts in which some blocks are circulant and others are free, the orbits of a subgroup of \(\mathbb{Z}_m\) (for example the action of \(\mathbb{Z}_{m/2}\)), and the multiplier orbits of <code>sp_lib.cyclic_orbits</code> on larger \(N\). Each of these has between 60 and 300 variables with a structure SAT may exploit.</p>
+<p><em>Start in:</em> <code>sp_lib.py</code>, with new helpers that a generator can call. Any spec that a helper builds is automatically validated, solved and stored.</p>
+</div>
+
+<h3 id="s24-3">24.3 Split hard layouts into cubes</h3>
+<div class="box idea"><div class="tag">Direction</div>
+<p>A layout that SAT cannot decide in one call can be split. Choose \(c\) group variables and create \(2^c\) specs, each fixing those variables one way. Each piece is a refinement of the layout, each piece is easier, and together they cover the layout exactly. If every piece is UNSAT, the layout is empty. This is the <em>cube-and-conquer</em> strategy from SAT solving. It also suits the cluster: each cube is one array task. The store would need one new rule. The rule marks a family empty when all cubes of a recorded split are empty.</p>
+<p><em>Start in:</em> a helper <code>split(spec, variables)</code> in <code>sp_lib.py</code>, and <code>CertStore</code> in <code>subproblem.py</code>.</p>
+</div>
+
+<h3 id="s24-4">24.4 Run the 29 undecided layouts on the cluster</h3>
+<div class="box idea"><div class="tag">Direction</div>
+<p>The sweep of Section 22.6 is ready to run. A Slurm array script would read one entry of <span class="kbd-file">undecided_layouts.json</span> per task, call <code>sat_search.cegar</code> (or <code>subproblem.solve</code> with a large conflict budget and a store on the shared filesystem), and log the result. Running the smallest layouts first gives early answers. Results should flow into the certificate store, so that later generator runs inherit them.</p>
+<p><em>Start in:</em> <span class="kbd-file">sat_search.py</span> <code>_job</code>, and the repository's existing Slurm batch file in <span class="kbd-file">scripts/</span>.</p>
+</div>
+
+<h3 id="s24-5">24.5 Canonical forms and automorphisms</h3>
+<div class="box idea"><div class="tag">Direction</div>
+<p>Two uses of a graph-canonisation tool such as nauty (or its Python binding pynauty) are open. First, a relabelling-invariant key for specs would let the store recognise permuted copies of decided specs. Second, the automorphism groups of Exoo's 37 \((4,6;35)\) graphs would show which symmetries the best known graphs have. A \((4,6;36)\) search could then assume those symmetries, or subgroups of them. The 37 graphs have nearly identical degree sequences. They probably form one cluster of close variants.</p>
+<p><em>Start in:</em> <code>Subproblem.key</code>, and the seed file <span class="kbd-file">results/sat/seeds/r46_35some.g6</span>.</p>
+</div>
+
+<h3 id="s24-6">24.6 Strengthen the certificate store</h3>
+<div class="box idea"><div class="tag">Direction</div>
+<p>The store could exploit heredity across sizes (Section 23.4). It could index empty families so that the refinement scan does not read every row. It could also keep DRAT proofs from CaDiCaL for each UNSAT answer, so that an independent checker such as drat-trim can confirm them. Proof logging would turn the store into a set of independently checkable results. Such results matter if the project ever publishes exclusion results for named layouts.</p>
+<p><em>Start in:</em> <code>CertStore.lookup</code> and <code>CertStore.record</code>.</p>
+</div>
+
+<h3 id="s24-7">24.7 Evolve the SAT side</h3>
+<div class="box idea"><div class="tag">Direction</div>
+<p>The CEGAR loop has its own heuristics: how many violated sets to add per iteration (currently up to 200 of each kind), which ones to prefer (short clauses prune more), whether to add the images of a clause under the family's symmetry, and which symmetry-breaking clauses to use. These can be evolved and scored by the conflicts needed on layouts with known answers, with some layouts held out. Conflict counts are deterministic, so the scores are clean. A sensible acceptance test is a reduction of at least 30% in conflicts on held-out layouts within about 50 samples.</p>
+<p><em>Start in:</em> the loop in <code>subproblem.solve</code>, and the known-answer cases in <span class="kbd-file">test_sat_search.py</span> and <span class="kbd-file">test_subproblem.py</span>.</p>
+</div>
+
+<h3 id="s24-8">24.8 A seed factory</h3>
+<div class="box idea"><div class="tag">Direction</div>
+<p>SAT can enumerate every good graph in a decidable layout one or two sizes below the target. After each witness, add a blocking clause that excludes it and solve again. The resulting bank of seed graphs would give the extension and repair specs many more starting points than the 37 known \((4,6;35)\) graphs. Good starting points for \(R(3,10)\) and \(R(3,11)\) are especially valuable, because no record graphs for those cells are available locally.</p>
+</div>
+
+<h3 id="s24-9">24.9 Calibrate, then move to the open rung with seeds</h3>
+<div class="box idea"><div class="tag">Direction</div>
+<p>The current run withholds the known 35-vertex graphs, so its rung at 35 is a calibration test: can the method rediscover a record-size graph unaided? After that test, setting <code>RAMSEY_GEN_USE_SEEDS=1</code> gives generators Exoo's graphs and lets them focus on 36 vertices. Adding <code>3,13</code> to <code>RAMSEY_GEN_CELLS</code> brings in AlphaEvolve's 60-vertex graph. The ShinkaEvolve experience suggests budgeting about 150 samples per configuration before drawing conclusions.</p>
+</div>
+
+<h3 id="s24-10">24.10 Beyond 64 vertices, and other cells</h3>
+<div class="box idea"><div class="tag">Direction</div>
+<p>Eight of AlphaEvolve's nine improvements are on 99 or more vertices, where competition is thinner. Reaching them needs a kernel with 128-bit or 256-bit rows. Before that work, a one-day pilot should test whether SAT helps on a known circulant record of that size. A circulant on 237 vertices has 118 orbit variables. That count is within SAT's range here. The open question is clause length: an independent set of size 20 gives a clause of up to 118 literals. Such a clause prunes far less than a short clique clause. Closer to home, several cells fit under 64 vertices and are not yet in any suite, including \(R(3,12)\), \(R(4,7)\), \(R(4,8)\) and \(R(5,5)\). Their record sizes should be confirmed in Radziszowski's survey before use.</p>
+</div>
+
+<h2 id="s25">25. Glossary</h2>
+
+<dl class="gloss twocol">
+<dt>Block-circulant graph</dt><dd>A graph on \(k\) blocks of \(m\) vertices on which \(\mathbb{Z}_m\) acts in every block at once (Section 16). In code: <code>BlockCirculant</code>, <code>rk_blockcirc_*</code>, <code>sp_lib.block_circulant</code>.</dd>
+<dt>Budget (conflict budget)</dt><dd>The maximum number of SAT conflicts a spec may use. A spec that reaches it ends with status <code>budget</code>.</dd>
+<dt>CaDiCaL</dt><dd>The CDCL SAT solver used through <code>pysat</code> (solver name <code>cadical195</code>).</dd>
+<dt>CDCL</dt><dd>Conflict-driven clause learning, the algorithm of modern SAT solvers (Section 22.1).</dd>
+<dt>CDES</dt><dd>Conflict-driven evolutionary search, this repository's extension of ShinkaEvolve (Section 8.3).</dd>
+<dt>CEGAR</dt><dd>Counterexample-guided abstraction refinement: solve with some clauses, check, add the violated ones, repeat (Section 22.2).</dd>
+<dt>Cell</dt><dd>A pair \((r,s)\) of a Ramsey number.</dd>
+<dt>Certificate</dt><dd>Two meanings. In CDES: a stored review or failure record in <span class="kbd-file">certificates.sqlite</span>. In Stage 4: a stored SAT result in <span class="kbd-file">certs.sqlite</span>, most usefully a proof that a family is empty.</dd>
+<dt>Circulant energy</dt><dd>\(\#K_{r-1}(N(0)) + \#I_{s-1}(\overline{N}(0))\); zero exactly when a circulant is good (Section 15).</dd>
+<dt>Circulant graph</dt><dd>\(C_n(D)\): vertices \(\mathbb{Z}_n\), adjacent when their circular distance is in \(D\) (Section 14).</dd>
+<dt>Clause</dt><dd>A disjunction of literals. Each potential \(K_r\) or \(I_s\) gives one clause (Section 11).</dd>
+<dt>Combined score</dt><dd>The number that ShinkaEvolve maximises, written by the evaluator to <span class="kbd-file">metrics.json</span>.</dd>
+<dt>Conflict</dt><dd>In CDCL, a state in which some clause has all literals false. The unit of SAT work in this project.</dd>
+<dt>Degree bounds</dt><dd>\(n - R(r,s-1) \le \deg(v) \le R(r-1,s) - 1\) (Lemma 2.2). Optional in <code>subproblem.solve</code>.</dd>
+<dt>Extension</dt><dd>Two meanings. In Stage 1: an instance with a fixed prefix. In Stages 3 and 4: a family that adds free vertices to a fixed good graph, often after deleting some.</dd>
+<dt>Family</dt><dd>The set of graphs a spec allows; <code>family_empty</code> marks a proof that it is empty.</dd>
+<dt>Flip delta</dt><dd>The change in \(\#K_r\) and \(\#I_s\) caused by flipping one pair (Lemma 13.1). In code: <code>pair_counts</code>.</dd>
+<dt>Generator</dt><dd>The evolved function <code>generate(ctx)</code> that returns subproblem specs.</dd>
+<dt>Group</dt><dd>A set of pairs sharing one SAT variable in a spec.</dd>
+<dt>Heredity</dt><dd>Induced subgraphs of good graphs are good (Section 2.2).</dd>
+<dt>Hint</dt><dd>A graph from which SAT takes its initial variable values (phases).</dd>
+<dt>Kernel</dt><dd>The trusted C library of counting primitives for \(n \le 64\) (Section 17).</dd>
+<dt>Near miss</dt><dd>A graph with few violations. Its count \(v\) earns partial credit.</dd>
+<dt>Node limit</dt><dd>A cap on search nodes per kernel call. Check <code>aborted()</code>.</dd>
+<dt>Orbit variable</dt><dd>One SAT variable for a whole orbit of pairs under a symmetry group.</dd>
+<dt>Record size</dt><dd>\(L-1\) for a cell with lower bound \(L\).</dd>
+<dt>Refinement</dt><dd>A spec whose family is a subset of another's by fixing or merging pairs (Lemma 23.2).</dd>
+<dt>Repair</dt><dd>A spec that keeps a near miss fixed except for the pairs touching a few freed vertices.</dd>
+<dt>Rung</dt><dd>One size \(n\) in a ladder such as \(L-2, L-1, L\).</dd>
+<dt>Seed</dt><dd>Three meanings. A seed program is the starting point of evolution. A seed graph is a known good graph given to a generator. A random seed initialises a random number generator.</dd>
+<dt>Spec</dt><dd>A subproblem as a dictionary (Section 23.2).</dd>
+<dt>Stepping suite</dt><dd>The Stage 2 training suite with rungs \(L-2\) and \(L-1\) for each open cell.</dd>
+<dt>Symmetry breaking</dt><dd>Clauses that remove symmetric copies of solutions while keeping one of each (Section 22.3).</dd>
+<dt>Tabu</dt><dd>A short-term ban on undoing a recent move in a local search.</dd>
+<dt>UNSAT</dt><dd>A proof that no assignment satisfies the clauses. Here, a proof that a family contains no good graph.</dd>
+<dt>Violation</dt><dd>A \(K_r\) or an \(I_s\) in a candidate graph; a falsified clause.</dd>
+<dt>Witness</dt><dd>An \((r,s;n)\) graph, verified twice.</dd>
+</dl>
+
+<h2 id="s26">26. File map and commands</h2>
+
+<p>All files are in <span class="kbd-file">shinka-cdes/examples/ramsey_search/</span>.</p>
+
+<table>
+<tr><th>File</th><th>Stage</th><th>Role</th></tr>
+<tr><td><code>ramsey_core.py</code></td><td>all</td><td>trusted pure-Python counting, shape checks, circulants</td></tr>
+<tr><td><code>ramsey_kernel.c</code>, <code>ramsey_kernel.py</code>, <code>test_ramsey_kernel.py</code></td><td>2 on</td><td>the compiled kernel, its wrapper, and its cross-checks</td></tr>
+<tr><td><code>initial.py</code>, <code>initial_kernel.py</code>, <code>initial_symmetric.py</code></td><td>1–2</td><td>seed solvers: pure Python, kernel, block-circulant phase</td></tr>
+<tr><td><code>evaluate.py</code>, <code>task_runner.py</code>, <code>instance_pool.json</code></td><td>1–2</td><td>solver evaluator, per-task harness, known witnesses for extension instances</td></tr>
+<tr><td><code>cdes_small.yaml</code>, <code>frontier.yaml</code></td><td>1–2</td><td>configs for solver evolution and frontier training</td></tr>
+<tr><td><code>sat_search.py</code>, <code>test_sat_search.py</code></td><td>3</td><td>CEGAR over block layouts and extensions; command-line campaigns</td></tr>
+<tr><td><code>subproblem.py</code>, <code>test_subproblem.py</code></td><td>4</td><td>the spec format, the exact solver, verification, the certificate store</td></tr>
+<tr><td><code>sp_lib.py</code></td><td>4</td><td>helpers for generators</td></tr>
+<tr><td><code>gen_runner.py</code>, <code>gen_evaluate.py</code>, <code>test_gen_evaluate.py</code></td><td>4</td><td>generator sandbox and evaluator</td></tr>
+<tr><td><code>initial_generator.py</code>, <code>gen.yaml</code></td><td>4</td><td>seed generator and run config</td></tr>
+<tr><td><code>run_evo.py</code></td><td>1–4</td><td>runner; system messages and CDES contracts for both task kinds</td></tr>
+<tr><td><code>results/sat/</code></td><td>3</td><td>campaign logs, seed graphs, <code>undecided_layouts.json</code></td></tr>
+<tr><td><code>REPORT.md</code></td><td>all</td><td>the running status report</td></tr>
+</table>
+
+<p>Commands, run from the folder above with the project's virtual environment active:</p>
+
+<pre><code class="language-bash"># tests (python-sat and networkx are required for the SAT tests)
+python -m pytest -q test_ramsey_kernel.py test_sat_search.py test_subproblem.py test_gen_evaluate.py
+
+# one block layout, or every layout with N in [n, n+6]
+python sat_search.py --r 3 --s 7 --n 22 --k 2 --m 11
+python sat_search.py --r 4 --s 6 --n 36 --auto --time 1800 --jobs 6
+
+# extension: delete 6 vertices from each seed graph and add 7
+python sat_search.py --r 4 --s 6 --extend results/sat/seeds/r46_35some.g6 --d 6 --attempts 20 --time 60 --jobs 6
+
+# evaluate one generator, then run generator evolution (spends API credit)
+RAMSEY_GEN_CELLS=4,6 RAMSEY_CERTS=results/gen_smoke/certs.sqlite \
+  python gen_evaluate.py --program_path initial_generator.py --results_dir results/gen_smoke
+python run_evo.py --config_path gen.yaml</code></pre>
+
+<h2 id="s27">27. References</h2>
+
+<ol>
+<li>F. P. Ramsey, "On a problem of formal logic", <em>Proceedings of the London Mathematical Society</em>, 1930.</li>
+<li>R. E. Greenwood and A. M. Gleason, "Combinatorial relations and chromatic graphs", <em>Canadian Journal of Mathematics</em>, 1955.</li>
+<li>P. Erdős, "Some remarks on the theory of graphs", <em>Bulletin of the AMS</em>, 1947.</li>
+<li>S. P. Radziszowski, "Small Ramsey Numbers", <em>Electronic Journal of Combinatorics</em>, Dynamic Survey DS1. <a href="https://www.combinatorics.org/ojs/index.php/eljc/article/view/DS1">combinatorics.org</a>.</li>
+<li>G. Exoo and M. Tatarevic, "New Lower Bounds for 28 Classical Ramsey Numbers", <em>Electronic Journal of Combinatorics</em> 22(3), 2015. <a href="https://arxiv.org/abs/1504.02403">arXiv:1504.02403</a>.</li>
+<li>A. Nagda, P. Raghavan and A. Thakurta, "Reinforced Generation of Combinatorial Structures: Ramsey Numbers", 2026. <a href="https://arxiv.org/abs/2603.09172">arXiv:2603.09172</a>. Programs: google-research repository, <span class="kbd-file">ramsey_number_bounds</span>.</li>
+<li>"Ramsey number \(R(4,20) \ge 252\)", 2026. <a href="https://arxiv.org/abs/2608.18169">arXiv:2608.18169</a>.</li>
+<li>R. T. Lange, Y. Imajuku and E. Cetin, "ShinkaEvolve", 2025. <a href="https://arxiv.org/abs/2509.19349">arXiv:2509.19349</a>.</li>
+<li>Liu et al., "EvoX", 2026. <a href="https://arxiv.org/abs/2602.23413">arXiv:2602.23413</a>.</li>
+<li>B. D. McKay, data page of Ramsey graphs, source of the 37 \((4,6;35)\) graphs. <a href="https://users.cecs.anu.edu.au/~bdm/data/ramsey.html">users.cecs.anu.edu.au/~bdm/data/ramsey.html</a>.</li>
+<li>A. Biere and coauthors, CaDiCaL SAT solver; A. Ignatiev, A. Morgado and J. Marques-Silva, PySAT.</li>
+</ol>
+
+<script>
+(function () {
+  "use strict";
+  var SVGNS = "http://www.w3.org/2000/svg";
+
+  // ------------------------------------------------------------ table of contents
+  function buildTOC() {
+    var list = document.getElementById("toc-list");
+    var curSec = null, subOl = null;
+    document.querySelectorAll("main h1.part, main h2, main h3").forEach(function (h) {
+      if (!h.id) return;
+      var a = document.createElement("a");
+      a.href = "#" + h.id;
+      a.textContent = h.textContent;
+      var li = document.createElement("li");
+      li.appendChild(a);
+      if (h.tagName === "H1") { li.className = "part"; list.appendChild(li); curSec = null; subOl = null; }
+      else if (h.tagName === "H2") { list.appendChild(li); curSec = li; subOl = null; }
+      else if (curSec) {
+        if (!subOl) { subOl = document.createElement("ol"); curSec.appendChild(subOl); }
+        subOl.appendChild(li);
+      }
+    });
+  }
+
+  // ------------------------------------------------------------ bounds table (Figure 2)
+  function buildBounds() {
+    var B = {
+      3: {3: ["6", "b"], 4: ["9", "b"], 5: ["14", "b"], 6: ["18", "b"], 7: ["23", "b"], 8: ["28", "b"], 9: ["36", "b"],
+          10: ["40", "y"], 11: ["47", "y"], 13: ["61", "g"], 16: ["82", "y"], 17: ["92", "y"], 18: ["100", "g"],
+          19: ["106", "y"], 20: ["111", "y"], 21: ["122", "y"], 22: ["132", "y"]},
+      4: {4: ["18", "b"], 5: ["25", "b"], 6: ["36", "y"], 7: ["49", "y"], 10: ["92", "y"], 12: ["128", "y"],
+          13: ["139", "g"], 14: ["148", "g"], 15: ["159", "g"], 16: ["174", "g"], 17: ["200", "y"], 18: ["209", "g"],
+          19: ["219", "g"], 20: ["237", "g"]},
+      5: {7: ["80", "y"], 8: ["101", "y"], 9: ["133", "y"]},
+      6: {7: ["115", "y"]}
+    };
+    var targets = {"3,10": 1, "3,11": 1, "3,13": 1, "4,6": 1};
+    var t = document.getElementById("bounds-table");
+    var html = "<tr><th>r \\ s</th>";
+    for (var s = 3; s <= 22; s++) html += "<th>" + s + "</th>";
+    html += "</tr>";
+    for (var r = 3; r <= 6; r++) {
+      html += "<tr><th>" + r + "</th>";
+      for (s = 3; s <= 22; s++) {
+        var c = B[r][s];
+        var cls = c ? c[1] : "";
+        if (targets[r + "," + s]) cls += " target";
+        html += "<td class='" + cls + "'>" + (c ? c[0] : "") + "</td>";
+      }
+      html += "</tr>";
+    }
+    t.innerHTML = html;
+  }
+
+  // ------------------------------------------------------------ small graph library
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(SVGNS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function circlePos(n, cx, cy, R) {
+    var p = [];
+    for (var i = 0; i < n; i++) {
+      var a = -Math.PI / 2 + 2 * Math.PI * i / n;
+      p.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]);
+    }
+    return p;
+  }
+  var HCOL = {K: "#c0392b", I: "#e08e0b"};
+  // highlights: [{set: [...], kind: "K" | "I"}]
+  function drawGraph(svg, n, isEdge, opt) {
+    opt = opt || {};
+    var W = +svg.getAttribute("width"), H = +svg.getAttribute("height");
+    var cx = opt.cx || W / 2, cy = opt.cy || H / 2, R = opt.R || Math.min(W, H) / 2 - 28;
+    var P = circlePos(n, cx, cy, R);
+    var hl = opt.highlights || [];
+    function setOf(u) {
+      for (var i = 0; i < hl.length; i++) if (hl[i].set.indexOf(u) >= 0) return hl[i];
+      return null;
+    }
+    var g = el("g", {}, svg);
+    for (var u = 0; u < n; u++) for (var v = u + 1; v < n; v++) {
+      var hu = setOf(u), hv = setOf(v), same = hu && hu === hv;
+      if (isEdge(u, v)) {
+        var red = same && hu.kind === "K";
+        el("line", {x1: P[u][0], y1: P[u][1], x2: P[v][0], y2: P[v][1],
+                    stroke: red ? HCOL.K : (opt.edgeColor || "#2f5d9e"),
+                    "stroke-width": red ? 3.5 : (opt.w || 1.6), "stroke-opacity": red ? 1 : (opt.op || 0.7)}, g);
+      } else if (same && hu.kind === "I") {
+        el("line", {x1: P[u][0], y1: P[u][1], x2: P[v][0], y2: P[v][1], stroke: HCOL.I,
+                    "stroke-width": 2.5, "stroke-dasharray": "6 4"}, g);
+      }
+    }
+    for (u = 0; u < n; u++) {
+      var h = setOf(u);
+      el("circle", {cx: P[u][0], cy: P[u][1], r: opt.r || 11, fill: h ? HCOL[h.kind] : "#fff",
+                    stroke: "#222", "stroke-width": 1.5}, g);
+      var tx = el("text", {x: P[u][0], y: P[u][1] + 4, "text-anchor": "middle", "font-family": "Inter, sans-serif",
+                           "font-size": opt.fs || 11, "font-weight": 600, fill: h ? "#fff" : "#222"}, g);
+      tx.textContent = u;
+    }
+    if (opt.title) {
+      var tt = el("text", {x: cx, y: H - 8, "text-anchor": "middle", "font-family": "Inter, sans-serif",
+                           "font-size": 13, fill: "#333"}, g);
+      tt.textContent = opt.title;
+    }
+  }
+  function circDist(u, v, n) { var d = Math.abs(u - v) % n; return Math.min(d, n - d); }
+
+  // ------------------------------------------------------------ bit tricks for counting
+  function pc(x) {
+    x = x - ((x >>> 1) & 0x55555555);
+    x = (x & 0x33333333) + ((x >>> 2) & 0x33333333);
+    return (((x + (x >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24;
+  }
+  function lowBit(c) { return 31 - Math.clz32(c & -c); }
+  function countK(A, cand, k, cap) {          // Algorithm 1
+    if (k === 0) return 1;
+    var p = pc(cand);
+    if (p < k) return 0;
+    if (k === 1) return Math.min(p, cap);
+    var total = 0, c = cand;
+    while (c) {
+      var v = lowBit(c);
+      c &= ~(1 << v);
+      var nxt = c & A[v];
+      if (pc(nxt) >= k - 1) {
+        total += countK(A, nxt, k - 1, cap - total);
+        if (total >= cap) return cap;
+      }
+    }
+    return total;
+  }
+  function findK(A, cand, k) {                // a deterministic variant of Algorithm 2
+    if (k === 0) return [];
+    var c = cand;
+    while (c) {
+      var v = lowBit(c);
+      c &= ~(1 << v);
+      var nxt = c & A[v];
+      if (pc(nxt) >= k - 1) {
+        var sub = findK(A, nxt, k - 1);
+        if (sub) { sub.push(v); return sub; }
+      }
+    }
+    return null;
+  }
+
+  // ------------------------------------------------------------ Figure 1 and Figure 4
+  function figures14() {
+    drawGraph(document.getElementById("fig-c5"), 5, function (u, v) { return circDist(u, v, 5) === 1; },
+              {R: 85, cy: 112, r: 13, fs: 12, title: "C₅"});
+    drawGraph(document.getElementById("fig-c5c"), 5, function (u, v) { return circDist(u, v, 5) === 2; },
+              {R: 85, cy: 112, r: 13, fs: 12, title: "complement of C₅"});
+    var svg = document.getElementById("fig-clause");
+    var E = {"0,1": 1, "1,2": 1, "2,3": 1, "3,4": 1, "4,5": 1, "0,5": 1, "0,2": 1, "2,4": 1, "0,4": 1};
+    drawGraph(svg, 6, function (u, v) { return E[u + "," + v] === 1; },
+              {cx: 140, cy: 130, R: 95, r: 13, fs: 12,
+               highlights: [{set: [0, 2, 4], kind: "K"}, {set: [1, 3, 5], kind: "I"}]});
+    var lines = [
+      ["violated K₃ on {0, 2, 4}", HCOL.K, 700],
+      ["falsifies  ¬x₀₂ ∨ ¬x₀₄ ∨ ¬x₂₄", "#222", 400],
+      ["", "#222", 400],
+      ["violated I₃ on {1, 3, 5}", HCOL.I, 700],
+      ["falsifies  x₁₃ ∨ x₁₅ ∨ x₃₅", "#222", 400],
+      ["", "#222", 400],
+      ["Repairing either one needs a flip", "#555", 400],
+      ["of one pair inside it.", "#555", 400]
+    ];
+    lines.forEach(function (L, i) {
+      var t = el("text", {x: 290, y: 60 + i * 24, "font-family": "Inter, sans-serif", "font-size": 14,
+                          fill: L[1], "font-weight": L[2]}, svg);
+      t.textContent = L[0];
+    });
+  }
+
+  // ------------------------------------------------------------ Figure 6: circulant explorer
+  function explorer() {
+    var nSel = document.getElementById("ex-n"), rSel = document.getElementById("ex-r"), sSel = document.getElementById("ex-s");
+    var distBox = document.getElementById("ex-dists"), svg = document.getElementById("ex-svg");
+    var stats = document.getElementById("ex-stats");
+    for (var i = 5; i <= 20; i++) {
+      var o = document.createElement("option"); o.textContent = i; if (i === 13) o.selected = true; nSel.appendChild(o);
+    }
+    var D = {1: true, 5: true};
+    function rows(n) {
+      var A = [];
+      for (var u = 0; u < n; u++) {
+        var row = 0;
+        for (var v = 0; v < n; v++) if (u !== v && D[circDist(u, v, n)]) row |= (1 << v);
+        A.push(row);
+      }
+      return A;
+    }
+    function buttons() {
+      var n = +nSel.value;
+      distBox.innerHTML = "<span>distances:</span>";
+      for (var d = 1; d <= Math.floor(n / 2); d++) {
+        var b = document.createElement("button");
+        b.className = "d" + (D[d] ? " on" : "");
+        b.textContent = d;
+        b.dataset.d = d;
+        b.onclick = function () { var x = +this.dataset.d; D[x] = !D[x]; render(); };
+        distBox.appendChild(b);
+      }
+    }
+    function render() {
+      var n = +nSel.value, r = +rSel.value, s = +sSel.value;
+      for (var key in D) if (+key > Math.floor(n / 2)) delete D[key];
+      buttons();
+      var A = rows(n), full = (1 << n) - 1, C = [];
+      for (var u = 0; u < n; u++) C.push(~A[u] & full & ~(1 << u));
+      var CAP = 100000;
+      var kr = countK(A, full, r, CAP), is = countK(C, full, s, CAP);
+      var eK = countK(A, A[0], r - 1, CAP), eI = countK(C, C[0], s - 1, CAP);
+      var hl = [];
+      var fk = findK(A, full, r), fi = fk ? null : findK(C, full, s);
+      if (fk) hl.push({set: fk, kind: "K"}); else if (fi) hl.push({set: fi, kind: "I"});
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      drawGraph(svg, n, function (a, b) { return !!D[circDist(a, b, n)]; },
+                {R: 135, cy: 160, r: n > 15 ? 9 : 11, fs: n > 15 ? 9 : 11, w: 1.3, op: 0.55, highlights: hl});
+      var ds = Object.keys(D).filter(function (k) { return D[k]; }).map(Number).sort(function (a, b) { return a - b; });
+      var good = kr === 0 && is === 0;
+      var html = "graph: C<sub>" + n + "</sub>({" + ds.join(", ") + "})<br>";
+      html += "degree: " + pc(A[0]) + "<br><br>";
+      html += "#K<sub>" + r + "</sub> in the graph = " + (kr >= CAP ? "≥ " + CAP : kr) + "<br>";
+      html += "#I<sub>" + s + "</sub> in the graph = " + (is >= CAP ? "≥ " + CAP : is) + "<br><br>";
+      html += "energy = #K<sub>" + (r - 1) + "</sub> in N(0) + #I<sub>" + (s - 1) + "</sub> in non-N(0)<br>";
+      html += "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; = " + eK + " + " + eI + " = " + (eK + eI) + "<br><br>";
+      html += "<span class='verdict' style='color:" + (good ? "#2e7d5b" : "#c0392b") + "'>" +
+              (good ? "(" + r + "," + s + ")-good: proves R(" + r + "," + s + ") ≥ " + (n + 1)
+                    : (fk ? "highlighted: one K" + r + " (red)" : "highlighted: one I" + s + " (orange)")) + "</span>";
+      stats.innerHTML = html;
+    }
+    var presets = {c5: [5, 3, 3, [1]], c13: [13, 3, 5, [1, 5]], p17: [17, 4, 4, [1, 2, 4, 8]], c8: [8, 3, 4, [1, 4]]};
+    document.querySelectorAll("#explorer button.preset").forEach(function (b) {
+      b.onclick = function () {
+        var p = presets[b.dataset.p];
+        nSel.value = p[0]; rSel.value = p[1]; sSel.value = p[2];
+        D = {}; p[3].forEach(function (d) { D[d] = true; });
+        render();
+      };
+    });
+    [nSel, rSel, sSel].forEach(function (x) { x.onchange = render; });
+    render();
+  }
+
+  // ------------------------------------------------------------ Figure 7: block-circulant matrix
+  function randMask(bits, p, rng) { var m = 0; for (var b = 0; b < bits; b++) if (rng() < p) m |= (1 << b); return m; }
+  function bcAdj(k, m, S, u, v) {
+    var i = Math.floor(u / m), a = u % m, j = Math.floor(v / m), b = v % m;
+    if (u === v) return false;
+    if (i === j) { var d = ((b - a) % m + m) % m; d = Math.min(d, m - d); return ((S[i][i] >> d) & 1) === 1; }
+    if (i < j) return ((S[i][j] >> (((b - a) % m + m) % m)) & 1) === 1;
+    return ((S[j][i] >> (((a - b) % m + m) % m)) & 1) === 1;
+  }
+  function bcFigure() {
+    var cv = document.getElementById("fig-bcmat"), ctx = cv.getContext("2d");
+    var kSel = document.getElementById("bc-k"), mSel = document.getElementById("bc-m"), nSel = document.getElementById("bc-n");
+    var S = null;
+    function newMasks() {
+      var k = +kSel.value, m = +mSel.value;
+      S = [];
+      for (var i = 0; i < k; i++) { S.push([]); for (var j = 0; j < k; j++) S[i].push(0); }
+      for (i = 0; i < k; i++) for (j = i; j < k; j++)
+        S[i][j] = (i === j) ? (randMask(Math.floor(m / 2) + 1, 0.45, Math.random) & ~1) : randMask(m, 0.45, Math.random);
+    }
+    function nOptions() {
+      var N = (+kSel.value) * (+mSel.value);
+      nSel.innerHTML = "";
+      for (var n = N; n >= Math.max(2, N - 5); n--) {
+        var o = document.createElement("option"); o.textContent = n; if (n === N - 3) o.selected = true; nSel.appendChild(o);
+      }
+    }
+    function draw() {
+      var k = +kSel.value, m = +mSel.value, N = k * m, n = +nSel.value;
+      var W = cv.width, cell = W / N;
+      ctx.clearRect(0, 0, W, W);
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, W);
+      for (var u = 0; u < N; u++) for (var v = 0; v < N; v++) {
+        if (u === v) { ctx.fillStyle = "#e3e6eb"; ctx.fillRect(v * cell, u * cell, cell, cell); continue; }
+        if (bcAdj(k, m, S, u, v)) { ctx.fillStyle = "#2b3a55"; ctx.fillRect(v * cell, u * cell, cell, cell); }
+      }
+      if (n < N) {
+        ctx.fillStyle = "rgba(192,57,43,0.22)";
+        ctx.fillRect(n * cell, 0, (N - n) * cell, W);
+        ctx.fillRect(0, n * cell, n * cell, (N - n) * cell);
+      }
+      ctx.strokeStyle = "#c0392b"; ctx.lineWidth = 2;
+      for (var b = 1; b < k; b++) {
+        ctx.beginPath(); ctx.moveTo(b * m * cell, 0); ctx.lineTo(b * m * cell, W); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, b * m * cell); ctx.lineTo(W, b * m * cell); ctx.stroke();
+      }
+      ctx.strokeStyle = "#999"; ctx.lineWidth = 1; ctx.strokeRect(0.5, 0.5, W - 1, W - 1);
+    }
+    kSel.onchange = mSel.onchange = function () { newMasks(); nOptions(); draw(); };
+    nSel.onchange = draw;
+    document.getElementById("bc-rand").onclick = function () { newMasks(); draw(); };
+    newMasks(); nOptions(); draw();
+  }
+
+  // ------------------------------------------------------------ Figure 9: three subproblems
+  function spFigures() {
+    var n = 18;
+    function randomGraph(p) {
+      var E = {};
+      for (var u = 0; u < n; u++) for (var v = u + 1; v < n; v++) if (Math.random() < p) E[u + "," + v] = 1;
+      return E;
+    }
+    function drawSpec(id, state) {   // state(u, v) -> {fixed: true/false} or {group: int, ngroups: int}
+      var cv = document.getElementById(id), ctx = cv.getContext("2d"), W = cv.width, c = W / n;
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, W);
+      for (var u = 0; u < n; u++) for (var v = 0; v < n; v++) {
+        if (u === v) { ctx.fillStyle = "#e3e6eb"; ctx.fillRect(v * c, u * c, c, c); continue; }
+        var st = state(Math.min(u, v), Math.max(u, v));
+        if (st.group !== undefined) {
+          var hue = st.golden ? (st.group * 137.508) % 360 : (st.group * 360 / st.ngroups);
+          ctx.fillStyle = "hsl(" + hue.toFixed(1) + ",70%,62%)";
+          ctx.fillRect(v * c, u * c, c, c);
+        } else if (st.fixed) { ctx.fillStyle = "#4a5160"; ctx.fillRect(v * c, u * c, c, c); }
+      }
+      ctx.strokeStyle = "#d5d9e0"; ctx.lineWidth = 0.5;
+      for (var i = 0; i <= n; i++) {
+        ctx.beginPath(); ctx.moveTo(i * c, 0); ctx.lineTo(i * c, W); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i * c); ctx.lineTo(W, i * c); ctx.stroke();
+      }
+      ctx.strokeStyle = "#999"; ctx.lineWidth = 1; ctx.strokeRect(0.5, 0.5, W - 1, W - 1);
+    }
+    function pairIndex(u, v) { return u * n + v; }
+    function render() {
+      // block-circulant 2 x 9: every pair is in one of 17 orbit groups
+      var m = 9;
+      drawSpec("sp-bc", function (u, v) {
+        var i = Math.floor(u / m), a = u % m, j = Math.floor(v / m), b = v % m;
+        if (i === j) { var d = ((b - a) % m + m) % m; d = Math.min(d, m - d); return {group: i * 4 + (d - 1), ngroups: 17}; }
+        return {group: 8 + (((b - a) % m + m) % m), ngroups: 17};
+      });
+      // extension: a random graph on 14 vertices is fixed; every pair touching 14..17 is its own group
+      var E1 = randomGraph(0.45);
+      drawSpec("sp-ext", function (u, v) {
+        if (v >= 14) return {group: pairIndex(u, v), golden: true};
+        return {fixed: E1[u + "," + v] === 1};
+      });
+      // repair: a random near miss is fixed except for pairs touching the freed vertices
+      var E2 = randomGraph(0.45), freed = {3: 1, 9: 1, 14: 1};
+      drawSpec("sp-rep", function (u, v) {
+        if (freed[u] || freed[v]) return {group: pairIndex(u, v), golden: true};
+        return {fixed: E2[u + "," + v] === 1};
+      });
+    }
+    document.getElementById("sp-rand").onclick = render;
+    render();
+  }
+
+  function safe(f) { try { f(); } catch (e) { if (window.console) console.error(e); } }
+  safe(buildTOC);
+  safe(buildBounds);
+  safe(figures14);
+  safe(explorer);
+  safe(bcFigure);
+  safe(spFigures);
+  document.addEventListener("DOMContentLoaded", function () { if (window.hljs) window.hljs.highlightAll(); });
+})();
+</script>
+</main>
+</div>
+</body>
+</html>
