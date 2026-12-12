@@ -30,7 +30,7 @@ for one proposal so the recorded model receives the corresponding costs.
 From the project root
 
 ```sh
-uv venv .venv
+uv venv --python 3.11 .venv
 uv pip install --python .venv/bin/python -e ./shinka-cdes pytest
 .venv/bin/python -m pytest shinka-cdes/tests/test_cdes.py -q
 .venv/bin/python shinka-cdes/examples/cdes_sine/demo.py --output results/demo

@@ -30,6 +30,7 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 import ramsey_core as core  # noqa: E402
+import ramsey_kernel  # noqa: E402
 
 
 class BudgetExceeded(BaseException):
@@ -62,6 +63,11 @@ class SearchContext:
 
     def __init__(self, task: Task, t_start: float):
         self._task = task
+        k = ramsey_kernel.load()
+        # Compiled primitives (see ramsey_kernel.py), or None when unavailable or n > 64.
+        # Solvers MUST work when this is None.
+        self.kernel = k if (k is not None and k.supports(task.n)) else None
+        self._count = self._count_fast if self.kernel is not None else self._count_py
         self._t0 = t_start
         self._best_adj: Optional[List[int]] = None
         self._best_viol: Optional[int] = None
@@ -87,7 +93,7 @@ class SearchContext:
         err = core.check_shape(adj, t.n) or (core.check_prefix(adj, t.base) if t.m else None)
         if err:
             raise ValueError(f"ctx.report got an invalid graph: {err}")
-        kr, is_ = core.violations(adj, t.n, t.r, t.s, cap=5000)
+        kr, is_ = self._count(adj, 5000)
         v = kr + is_
         if self._best_viol is None or v < self._best_viol:
             self._best_viol, self._best_adj, self._best_split = v, list(adj), (kr, is_)
@@ -96,8 +102,15 @@ class SearchContext:
 
     def count_violations(self, adj: List[int], cap: int = 5000):
         """Reference (K_r count, I_s count) for a full graph. Slow-ish; charged to your budget."""
+        return self._count(adj, cap)
+
+    def _count_py(self, adj, cap):
         t = self._task
         return core.violations(adj, t.n, t.r, t.s, cap=cap)
+
+    def _count_fast(self, adj, cap):
+        t = self._task
+        return self.kernel.graph(adj, limit=0).count(t.r, t.s, cap)
 
     # -- diagnostics fed back to the LLM ---------------------------------------
     def log(self, **stats: Any) -> None:
@@ -156,6 +169,7 @@ def run_task(program_path: str, spec: Dict[str, Any]) -> Dict[str, Any]:
     cpu = ctx.elapsed()
     out["cpu"] = round(cpu, 3)
     out["wall"] = round(time.time() - wall0, 3)
+    out["kernel"] = ctx.kernel is not None
     out["n_reports"] = ctx._n_reports
     out["stats"] = ctx._stats
     out["trace"] = ctx._trace[-8:]
@@ -178,9 +192,9 @@ def run_task(program_path: str, spec: Dict[str, Any]) -> Dict[str, Any]:
         out["status"] = "no_candidate"
         return out
 
-    kr, is_ = core.violations(cand, task.n, task.r, task.s, cap=100_000)
+    kr, is_ = ctx._count(cand, 100_000)
     if ctx._best_adj is not None and ctx._best_viol is not None and ctx._best_viol < kr + is_:
-        cand, (kr, is_) = ctx._best_adj, core.violations(ctx._best_adj, task.n, task.r, task.s, cap=100_000)
+        cand, (kr, is_) = ctx._best_adj, ctx._count(ctx._best_adj, 100_000)
     out["viol_kr"], out["viol_is"] = kr, is_
     out["edges"] = sum(row.bit_count() for row in cand) // 2
     if kr + is_ == 0:

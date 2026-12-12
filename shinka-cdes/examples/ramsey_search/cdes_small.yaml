@@ -1,6 +1,6 @@
 # Evolving Ramsey SEARCH ALGORITHMS with shinka-cdes.
 # One evaluation = ~20 instances, each in its own process with a CPU budget
-# (3s / 8s / 20s by tier, 12s held-out), run RAMSEY_EVAL_WORKERS at a time (default 4).
+# (3s / 8s / 20s / 30s by tier; held-out is audit-only, not in the score), run RAMSEY_EVAL_WORKERS at a time (default 4).
 # Expect ~1.5-2.5 min wall per evaluation on 4 cores.
 eval_time_limit: "00:15:00"
 max_evaluation_jobs: 2      # x RAMSEY_EVAL_WORKERS should not exceed your core count
@@ -34,7 +34,7 @@ evo_config:
   patch_types: [full]        # as in the original CDES config (blockwise generation emits whole programs)
   patch_type_probs: [1.0]
   num_generations: 60
-  max_api_costs: 5.0
+  max_api_costs: 2.5
   max_patch_resamples: 2
   max_patch_attempts: 2
   max_novelty_attempts: 1
@@ -42,8 +42,16 @@ evo_config:
   job_type: local
   language: python
   llm_models:
-    - "openrouter/deepseek/deepseek-v4-pro-0813"
-    # - "openrouter/openai/gpt-6-luna"
+    # - "openrouter/deepseek/deepseek-v4-pro-0813"
+    # ^ $0.66
+    - "openrouter/openai/gpt-6-luna"
+    # ^ $0.10
+    # - "openrouter/z-ai/glm-5.3"
+    # ^ is $0.0697
+    - "openrouter/z-ai/glm-5.3-flash"
+    # ^ $0.0399
+    - "openrouter/deepseek/deepseek-v4.1-flash-1017"
+    # ^ $0.02
   llm_kwargs:
     temperatures: [0.0, 0.5, 0.8]
     reasoning_efforts: [medium]
@@ -56,8 +64,8 @@ evo_config:
   novelty_llm_kwargs:
     temperatures: [0.0]
 
-  init_program_path: initial.py
-  results_dir: results/results_ramsey_solver_cdes
+  init_program_path: initial_kernel.py
+  results_dir: results/results_with_kernel
   use_text_feedback: true   # required: per-instance conflict feedback lives in metrics["text_feedback"]
 
   meta_rec_interval: 10

@@ -121,6 +121,52 @@
   .twocol { columns: 2; column-gap: 36px; }
   @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } nav#toc { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--rule); } main { padding: 24px 18px 80px; } .twocol { columns: 1; } }
   @media print { nav#toc { display: none; } .layout { display: block; } }
+
+  /* ---- source viewer tray ---- */
+  :root { --tray-w: clamp(360px, 40vw, 640px); }
+  .srcref { cursor: pointer; }
+  span.kbd-file.srcref { color: var(--accent); border-bottom: 1px dotted var(--accent); }
+  span.kbd-file.srcref:hover, span.kbd-file.srcref:focus-visible { background: var(--accent-soft); outline: none; }
+  #tray { display: none; position: fixed; top: 0; right: 0; bottom: 0; width: var(--tray-w); z-index: 50; flex-direction: column;
+          background: #fff; border-left: 1px solid var(--rule); box-shadow: -6px 0 24px rgba(20,26,36,.08);
+          font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 1.45; }
+  body.tray-open #tray { display: flex; }
+  body.tray-open .layout { margin-right: var(--tray-w); }
+  /* with the tray open the text column is narrower than some figures, tables and code blocks: fit them to it */
+  body.tray-open main { width: 100%; padding-left: 28px; padding-right: 28px; }
+  body.tray-open main svg, body.tray-open main canvas, body.tray-open main img { max-width: 100%; height: auto; }
+  body.tray-open main figure, body.tray-open main table, body.tray-open main .box, body.tray-open main .algo { max-width: 100%; overflow-x: auto; }
+  body.tray-open main table { display: block; }
+  body.tray-open main mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+  #tray-resize { position: absolute; left: -4px; top: 0; bottom: 0; width: 8px; cursor: col-resize; z-index: 2; }
+  #tray-resize:hover, #tray-resize.drag { background: rgba(47,93,158,.25); }
+  .tray-tabs { display: flex; overflow-x: auto; background: #f6f7f4; border-bottom: 1px solid var(--rule); flex: 0 0 auto; }
+  .tray-tab { display: flex; align-items: center; gap: 6px; padding: 7px 8px 7px 12px; border: 0; border-right: 1px solid var(--rule); background: transparent;
+              font: inherit; font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--muted); cursor: pointer; white-space: nowrap; }
+  .tray-tab.active { background: #fff; color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+  .tray-tab .x { padding: 0 4px; border-radius: 3px; color: #8a93a3; }
+  .tray-tab .x:hover { background: #e5e8ee; color: var(--bad); }
+  .tray-head { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--rule); flex: 0 0 auto; }
+  .tray-path { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-family: "JetBrains Mono", monospace; font-size: 12px; }
+  .tray-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+  .tray-actions button, .tray-actions a { font: inherit; font-size: 12px; padding: 3px 9px; border: 1px solid var(--rule); border-radius: 5px; background: #fff; color: var(--ink); text-decoration: none; cursor: pointer; }
+  .tray-actions button:hover, .tray-actions a:hover { border-color: var(--accent); color: var(--accent); }
+  .tray-body { flex: 1 1 auto; overflow: auto; background: #fff; font-family: "JetBrains Mono", monospace; font-size: 12.5px; line-height: 1.55; padding: 6px 0 40px; }
+  .tray-msg { padding: 20px 18px; font-family: Inter, system-ui, sans-serif; font-size: 14px; color: var(--ink); }
+  .tray-msg a { color: var(--accent); }
+  .tray-body .ln { display: flex; min-width: max-content; }
+  .tray-body .ln.hl { background: #fff4cc; }
+  .tray-body .no { flex: 0 0 3.9em; position: sticky; left: 0; background: inherit; text-align: right; padding-right: 1em; color: #9aa3b2; user-select: none; cursor: pointer; }
+  .tray-body .ln:not(.hl) .no { background: #fff; }
+  .tray-body .no:hover { color: var(--accent); }
+  .tray-body .tx { white-space: pre; padding-right: 24px; }
+  @media (min-width: 981px) and (max-width: 1279px) { body.tray-open nav#toc { display: none; } body.tray-open .layout { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 980px) {
+    #tray { top: auto; left: 0; width: auto; height: 62vh; border-left: 0; border-top: 1px solid var(--rule); box-shadow: 0 -6px 24px rgba(20,26,36,.12); }
+    body.tray-open .layout { margin-right: 0; margin-bottom: 62vh; grid-template-columns: minmax(0, 1fr); }
+    #tray-resize { display: none; }
+  }
+  @media print { #tray { display: none !important; } body.tray-open .layout { margin: 0; } }
 </style>
 </head>
 <body>
@@ -142,7 +188,7 @@
 
 <p>Several figures are interactive. The circulant explorer in Part III lets you toggle the distances of a circulant graph and watch the clique and independent-set counts change. The adjacency-matrix figures can be re-randomised with a button. You can read the guide without them, but they make the definitions concrete.</p>
 
-<p>Links to source files are relative to this file and work when the guide is opened from a checkout of the repository. All results quoted here come from the files in <span class="kbd-file">results/</span> and from <a href="../shinka-cdes/examples/ramsey_search/REPORT.md">REPORT.md</a>.</p>
+<p>Links to source files, and file names with a dotted underline, open the file in a panel beside the text. The panel loads each file from the main branch of the project's GitHub repository, so a file that has not been pushed there yet shows a notice instead. Holding Ctrl or Cmd while clicking opens the file on GitHub. Clicking a line number in the panel marks that line and puts a link to it in the address bar. All results quoted here come from the files in <span class="kbd-file">results/</span> and from <a href="../shinka-cdes/examples/ramsey_search/REPORT.md">REPORT.md</a>.</p>
 
 <!-- ====================================================================== PART I -->
 <h1 class="part" id="part1">Part I. The problem</h1>
@@ -574,10 +620,10 @@ For a circulant (\(k = 1\), \(m = 36\)) this is 18. For two blocks of 18 it is 3
     <p>The LLM evolved a search algorithm scored on a suite of 20 known instances. The score rose from 9.27 to 15.97. After the suite was repaired, the best solvers solved 17 of 20. No solver came close at record sizes.</p></div>
   <div class="stage" data-n="2"><h4>Compiled kernel and frontier training <span class="pill fail">no child beat the seed</span></h4>
     <p>A trusted C kernel sped up counting 13 to 47 times. A new "stepping" suite trained at the record sizes, and a block-circulant seed solver cut the violations left at record sizes by a factor of 2 to 6. Evolution then made the seed worse in 18 of 18 children.</p></div>
-  <div class="stage" data-n="3"><h4>Exact SAT search over block-circulant layouts <span class="pill pend">29 layouts pending on Slurm</span></h4>
-    <p>A CEGAR loop with CaDiCaL searched symmetric families exactly. Every circulant and most two-block layouts for the four open cells were proven empty. Larger layouts stayed undecided after 20 minutes and are queued for the cluster.</p></div>
-  <div class="stage now" data-n="4"><h4>Evolve subproblem generators for SAT <span class="pill live">run in progress</span></h4>
-    <p>The LLM now writes a short function that returns subproblem specifications. The harness solves each one exactly, stores every proof in a certificate database, and scores near misses. The first run is live. Its best child scores 1.32 against the seed's 0.52.</p></div>
+  <div class="stage" data-n="3"><h4>Exact SAT search over block-circulant layouts <span class="pill pend">27 layouts undecided at 60 min</span></h4>
+    <p>A CEGAR loop with CaDiCaL searched symmetric families exactly. Every circulant and most two-block layouts for the four open cells were proven empty. Larger layouts stayed undecided after 20 minutes. A second pass at 60 minutes per layout decided two more. In December 2026 the same loop was applied to published record graphs of any size: 28 of 51 record graphs cannot take one more vertex.</p></div>
+  <div class="stage now" data-n="4"><h4>Evolve subproblem generators for SAT <span class="pill pend">two runs, no witness yet</span></h4>
+    <p>The LLM now writes a short function that chooses subproblem specifications. The harness solves each one exactly, stores every proof in a certificate database, and scores near misses. Since the second run, the function can also ask for exact answers while it works. Neither run found a witness. The second run brought the best near miss on 36 vertices down to 13 violations, against 18 in the first.</p></div>
 </div>
 
 <h2 id="s19">19. Stage 0: evolving one search program per cell</h2>
@@ -879,15 +925,78 @@ where \(a_i\) and \(b_i\) are the \(i\)-th bits of the two masks and \(e_0\) is 
 <p>When \(N &gt; n\), the family keeps the first \(n\) of the \(N\) vertices. UNSAT then proves that no graph of the form "block-circulant on \(N\), minus the last \(N-n\) vertices" is good. It says nothing about deleting a different set of vertices. Any certificate derived from such a result must record the deletion pattern. The subproblem format of Stage 4 records it automatically, because it lists the pairs explicitly.</p>
 </div>
 
-<h3 id="s22-6">22.6 The undecided layouts and the cluster plan</h3>
+<h3 id="s22-6">22.6 The undecided layouts: a second pass, and the cluster plan</h3>
 
-<p>The 29 undecided layouts are saved in <a href="../shinka-cdes/examples/ramsey_search/results/sat/undecided_layouts.json">results/sat/undecided_layouts.json</a>, sorted by number of variables. Each entry records the cell, \(n\), \(k\), \(m\), the number of variables, the time already spent, the iterations and clauses reached, and the log it came from. The plan is to run them on the Slurm cluster with long time limits, one array task per layout, smallest first. The kernel must be compiled on a compute node, because a binary built with <code>-march=native</code> on a login node may crash on an older compute node. This sweep is pending. Any layout it proves empty becomes a certificate. Any layout it solves is a new lower bound.</p>
+<p>The 29 undecided layouts are saved in <a href="../shinka-cdes/examples/ramsey_search/results/sat/undecided_layouts.json">results/sat/undecided_layouts.json</a>, sorted by number of variables. Each entry records the cell, \(n\), \(k\), \(m\), the number of variables, the time already spent, the iterations and clauses reached, and the log it came from.</p>
 
-<h3 id="s22-7">22.7 What Stage 3 established</h3>
+<p>A second local pass (11 December 2026) gave every one of the 29 layouts 60 minutes, three times the first budget, with 8 layouts in parallel. The driver <a href="../shinka-cdes/examples/ramsey_search/run_undecided.py">run_undecided.py</a> reads the queue file and calls the same <code>sat_search</code> job, smallest layout first. Results are in <span class="kbd-file">results/sat/campaign2/</span>.</p>
+
+<table>
+<tr><th>Cell</th><th>Newly proven empty</th><th>Still undecided at 60 minutes</th></tr>
+<tr><td>\(R(4,6;36)\)</td><td>3×13 (57 variables, 917 s)</td><td>4×9, 4×10, 5×8, 6×6, 6×7, 7×6, 8×5</td></tr>
+<tr><td>\(R(3,10;40)\)</td><td>none</td><td>4×11, 5×8, 5×9, 6×7, 7×6, 8×5</td></tr>
+<tr><td>\(R(3,11;47)\)</td><td>2×26 (52 variables, 82 s)</td><td>3×16, 3×17, 4×12, 4×13, 5×10, 6×8, 7×7, 8×6</td></tr>
+<tr><td>\(R(3,13;61)\)</td><td>none</td><td>2×31, 2×32, 3×21, 4×16, 7×9, 8×8</td></tr>
+</table>
+
+<p>Tripling the time decided only the two smallest layouts. No witness appeared. The 27 that remain have 61 to 256 variables. More time per layout gains little at this size. Splitting each layout into cubes (Section 24.3) is the better use of a cluster. A cluster run is still pending. The kernel must be compiled on a compute node, because a binary built with <code>-march=native</code> on a login node may crash on an older compute node. Any layout proven empty becomes a certificate. Any layout solved is a new lower bound.</p>
+
+<h3 id="s22-7">22.7 Extending published record graphs of any size</h3>
+
+<p>Sections 22.4 to 22.6 searched four cells below 64 vertices. In December 2026, several groups were posting new record graphs almost daily, most of them on 100 to 3000 vertices. Two steps opened those cells to the extension move of Section 22.4.</p>
+
+<h4>A file of published witnesses</h4>
+
+<p><a href="../shinka-cdes/examples/ramsey_search/witnesses/build_witnesses.py">witnesses/build_witnesses.py</a> collects every public witness for a classical cell \(R(K_r, K_s)\) into one file, <span class="kbd-file">witnesses/frontier_witnesses.json</span>. <a href="../shinka-cdes/examples/ramsey_search/witnesses/fetch_sources.sh">witnesses/fetch_sources.sh</a> downloads the sources first.</p>
+
+<table>
+<tr><th>Source</th><th>Witnesses used</th></tr>
+<tr><td>Leaps in Bounds (<code>daniel-munro/leaps-in-bounds</code>, certificates for leapsinbounds.org)</td><td>154, most classical cells with \(s \le 15\), including \(R(5,9) \ge 133\), \(R(5,8) \ge 101\), \(R(6,7) \ge 115\), \(R(4,10) \ge 92\)</td></tr>
+<tr><td><code>jamesal1/ramsey_records</code></td><td>62 records from November and December 2026, such as \(R(4,11) \ge 103\), \(R(4,14) \ge 151\), \(R(4,18) \ge 212\), \(R(3,19) \ge 109\)</td></tr>
+<tr><td><code>tearsofphoenix/ramsey-lower-bounds</code></td><td>5, including \(R(4,17) \ge 201\) and \(R(4,21) \ge 267\)</td></tr>
+<tr><td>google-research <code>ramsey_number_bounds</code> (AlphaEvolve)</td><td>18, including \(R(3,17) \ge 93\), \(R(3,18) \ge 100\), \(R(4,16) \ge 174\)</td></tr>
+<tr><td>McKay's data page</td><td>the 37 \((4,6;35)\) graphs and 328 \((5,5;42)\) graphs</td></tr>
+</table>
+
+<p>After removing duplicates, the file holds 597 witnesses for 115 cells. A field <code>cells</code> gives the best bound in the file for each cell, with the index of its witness. Each witness carries its graph6 string, source URL, date and notes. The builder checks every graph on at most 400 vertices exactly: no clique of size \(r\) in the graph and none of size \(s\) in its complement. It uses bitset branch and bound with a greedy-colouring bound and a 120-second limit per graph. Of the 597 witnesses, 457 passed, 42 reached the time limit, 98 graphs above 400 vertices were not checked, and none failed. No public witness was found for \(R(3,16)\), whose record is Exoo's. Exoo's own site did not respond. The file is only as current as its sources on the day it was built, so it should be rebuilt before any claim.</p>
+
+<h4>Extension without the kernel</h4>
+
+<p><a href="../shinka-cdes/examples/ramsey_search/extend_big.py">extend_big.py</a> repeats the move "delete \(d\), add \(d+1\)" for a graph of any size. It drops the compiled kernel and its 64-vertex limit. Pairs among the kept vertices stay fixed, and each pair that touches a new vertex is a SAT variable. The fixed part is good, so every \(K_r\) or independent \(s\)-set must contain a new vertex \(w\). The loop therefore searches, for each new vertex \(w\), for a clique of size \(r-1\) inside the neighbourhood of \(w\) and for an independent set of size \(s-1\) among its non-neighbours. Each set found becomes one clause, and the solver runs again. A graph that passes ends the loop and is checked again from scratch.</p>
+
+<p>Two changes made the loop fast enough for large cells:</p>
+<ul>
+<li>The clauses for every \(K_r\) made of one new vertex and \(r-1\) kept vertices go in at the start. These are the edges of the graph for \(r = 3\) and its triangles for \(r = 4\).</li>
+<li>Each round first tries a cheap randomized greedy search for violating sets. The exact branch and bound runs only when the greedy search finds nothing. On \(R(4,13)\) and \(R(3,26)\) this turned a 15-minute timeout into an answer in 74 and 23 seconds.</li>
+</ul>
+
+<p>The tool was tested on five cells with known answers: \((3,7;22)\), \((3,8;27)\), \((3,9;35)\), \((4,4;17)\) and \((4,5;24)\). Adding a vertex to the extremal graph is UNSAT in each case. Deleting one vertex and adding one back, or deleting three and adding four, is SAT, and <code>ramsey_core</code> confirms the graph.</p>
+
+<h4>First result: one new vertex (\(d = 0\))</h4>
+
+<p>With \(d = 0\) the answer is exact: UNSAT proves that the record graph cannot be extended by one vertex. The sweep covered the best witness of every cell with \(r \le 6\) and at most 300 vertices, 51 cells in all, with up to 30 minutes per cell.</p>
+
+<table>
+<tr><th>Result</th><th>Cells</th></tr>
+<tr><td>Cannot take one more vertex (UNSAT), 28 cells</td><td>\(R(3,s)\) for \(s = 10..15, 17, 18, 19, 26, 27, 30\); \(R(4,s)\) for \(s = 6..14\); \(R(5,s)\) for \(s = 5..9\); \(R(6,6)\), \(R(6,7)\)</td></tr>
+<tr><td>Undecided at 30 minutes, 23 cells</td><td>\(R(3,s)\) for \(s = 31, 32, 34, 37, 39\); \(R(4,s)\) for \(s = 15..21\); \(R(5,s)\) for \(s = 10..15\); \(R(6,s)\) for \(s = 8..12\)</td></tr>
+<tr><td>A new graph</td><td>none</td></tr>
+</table>
+
+<p>Most UNSAT answers took under two minutes. \(R(5,9)\) on 132 vertices took 129 seconds, and \(R(4,14)\) on 150 vertices took 918 seconds. In the undecided cells with \(r = 3\) and \(s \ge 31\), a single exact search for an independent set of size \(s-1\) can use the whole budget. For \(R(3,37)\) and \(R(3,39)\) the loop finished only one round. Logs are in <span class="kbd-file">results/extend_big/</span>, one JSON line per attempt.</p>
+
+<div class="box warn"><div class="tag">What these answers mean</div>
+<p>UNSAT at \(d = 0\) concerns one graph, the best witness in the file. It says nothing about other graphs of the same size. For \(d \ge 1\), UNSAT concerns only the deletion set tried. A graph found by this tool would be a claim against a fast-moving record table. It must be checked against all the sources above on the same day, and by an independent verifier, before it is reported.</p>
+</div>
+
+<p>The next step is \(d \ge 1\) with many random deletion sets per cell, starting with the records found by tabu search or annealing in the last weeks of 2026: \(R(4,11)\), \(R(4,14)\), \(R(4,18)\), \(R(5,10)\) and \(R(3,14)\). Graphs from local search are the most likely to leave room for an extra vertex once a few vertices are removed.</p>
+
+<h3 id="s22-8">22.8 What Stage 3 established</h3>
 <ul>
 <li>Small symmetric layouts are exhausted for all four open cells. Every circulant and most two-block layouts are proven empty.</li>
 <li>The remaining space lies in larger layouts and in partly symmetric graphs. Plain SAT stalls at about 60 group variables when groups are large, and at about 250 to 300 free pairs when most of the graph is fixed.</li>
 <li>SAT is fast and exact on subproblems of the right size. It needs something to choose those subproblems.</li>
+<li>Without the kernel, the extension loop reaches record graphs of up to about 300 vertices. Of 51 published record graphs, 28 cannot take one more vertex. The others are undecided at 30 minutes, and none could be extended.</li>
 </ul>
 
 <h2 id="s23">23. Stage 4: evolving subproblem generators</h2>
@@ -946,8 +1055,9 @@ where \(a_i\) and \(b_i\) are the \(i\)-th bits of the two masks and \(e_0\) is 
 <div class="algo"><div class="algo-title">Algorithm 7. Solve a subproblem (subproblem.solve)</div>
 <ol>
 <li><span class="kw">if</span> the certificate store already answers this spec <span class="kw">then return</span> the stored answer</li>
+<li><span class="kw">if</span> a hint is given: \(S \leftarrow\) the hint projected onto the spec (each group takes its majority value in the hint); report the violations of \(S\) as start_violations</li>
 <li><span class="kw">if</span> the fixed edges alone contain a \(K_r\) <span class="kw">then return</span> UNSAT</li>
-<li><span class="kw">if</span> a hint is given: add the tautology \(x_i \vee \neg x_i\) for every group; set each group's phase to its majority value in the hint</li>
+<li><span class="kw">if</span> a hint is given: add the tautology \(x_i \vee \neg x_i\) for every group; set each group's phase to its value in \(S\)</li>
 <li>add the spec's own clauses; optionally add degree constraints</li>
 <li><span class="kw">loop</span></li>
 <li class="i1">status, model \(\leftarrow\) SOLVE(remaining conflict budget)</li>
@@ -956,7 +1066,7 @@ where \(a_i\) and \(b_i\) are the \(i\)-th bits of the two masks and \(e_0\) is 
 <li class="i1">\(G \leftarrow\) fixed edges plus every pair of every true group</li>
 <li class="i1">list violated sets; <span class="kw">if</span> one lies entirely in fixed pairs <span class="kw">then return</span> UNSAT</li>
 <li class="i1">add one clause per new set over its group variables</li>
-<li class="i1">remember \(G\) if its violation count is the lowest so far</li>
+<li class="i1">remember \(G\) if \(G \ne S\) and its violation count is the lowest so far</li>
 <li class="i1"><span class="kw">if</span> no new clause: verify \(G\) with <code>ramsey_core</code> <span class="kw">and</span> networkx; record and <span class="kw">return</span> SAT</li>
 </ol></div>
 
@@ -964,15 +1074,15 @@ where \(a_i\) and \(b_i\) are the \(i\)-th bits of the two masks and \(e_0\) is 
 
 <p><strong>Early emptiness.</strong> If the fixed edges already contain a \(K_r\), no choice of the groups can remove it, and the spec is empty without any search. The same holds when the loop finds a violated set made only of fixed pairs. A fixed independent set is detected at that point too.</p>
 
-<p><strong>Hint phases.</strong> When a spec has a hint, the solver's first proposal should be the hint graph itself. A repair then starts at its near miss and can only improve on it. CaDiCaL takes initial values through <code>set_phases</code>. Two pitfalls made this ineffective at first, and both are now handled. A phase given for a variable that the solver has not yet seen is silently dropped. And a variable that appears in no clause comes back false in every model. The fix registers every group variable with a tautology clause before setting the phases. After the fix, the first near miss of a repair equals the hint's violation count. In one measured case it was 42 violations instead of 116.</p>
+<p><strong>Hint phases.</strong> When a spec has a hint, the solver's first proposal should be the hint graph itself. A repair then starts at its near miss and can only improve on it. CaDiCaL takes initial values through <code>set_phases</code>. Two pitfalls made this ineffective at first, and both are now handled. A phase given for a variable that the solver has not yet seen is silently dropped. And a variable that appears in no clause comes back false in every model. The fix registers every group variable with a tautology clause before setting the phases. After the fix, the first near miss of a repair equals the hint's violation count. In one measured case it was 42 violations instead of 116. The same property later distorted the score of the first evolution run (Section 23.9), and the starting graph is now reported on its own.</p>
 
 <p><strong>Degree bounds.</strong> With <code>degree=True</code>, the solver adds Lemma 2.2's bounds \(n - R(r,s-1) \le \deg(v) \le R(r-1,s) - 1\) for every vertex as cardinality constraints. They are encoded as totalizer circuits with <code>pysat.card.CardEnc</code>, and the fixed edges at each vertex are subtracted first. The bounds are sound for any valid upper bounds. On five layouts with known answers they changed the conflict count by no more than 15% in either direction and often slowed the solver down. They are therefore off by default.</p>
 
-<p><strong>Near misses.</strong> When the budget runs out, the result includes the proposed graph with the fewest violations seen during the loop, as <code>best_violations</code> and <code>best_graph6</code>. The evaluator scores this number, and later generators receive these graphs as starting points.</p>
+<p><strong>Near misses.</strong> When the budget runs out, the result includes the proposed graph with the fewest violations seen during the loop, as <code>best_violations</code> and <code>best_graph6</code>. The starting graph \(S\) of a hinted spec is left out of this count. It is reported separately as <code>start_violations</code> and <code>start_graph6</code>, in every result of the spec, including the immediate UNSAT of step 3. The separation matters because the first model under hint phases is usually \(S\) itself. Without it, a repair that SAT cannot improve would report its own starting graph as a near miss that SAT had found. The evaluator scores both numbers under the rule of Section 23.6, and later generators receive the best of these graphs as starting points.</p>
 
 <h3 id="s23-4">23.4 The certificate store</h3>
 
-<p>Every result goes into a SQLite database, the <em>certificate store</em>, implemented by <code>CertStore</code> in <span class="kbd-file">subproblem.py</span>. One store is shared by a whole evolution run (<span class="kbd-file">results/results_gen/certs.sqlite</span> for the current run). Several solver processes write to it at once, so the connection waits up to 120 seconds for a lock. SQLite is a single-file relational database, and Python's standard library includes a driver for it.</p>
+<p>Every result goes into a SQLite database, the <em>certificate store</em>, implemented by <code>CertStore</code> in <span class="kbd-file">subproblem.py</span>. One store is shared by a whole evolution run (<span class="kbd-file">results/results_gen2/certs.sqlite</span> for the second run). Several solver processes write to it at once, so the connection waits up to 120 seconds for a lock. SQLite is a single-file relational database, and Python's standard library includes a driver for it.</p>
 
 <table>
 <tr><th>Column</th><th>Meaning</th></tr>
@@ -995,6 +1105,8 @@ where \(a_i\) and \(b_i\) are the \(i\)-th bits of the two masks and \(e_0\) is 
 
 <p>Proof: take any graph \(H\) in \(P\)'s family. By (a) and (b) it agrees with \(Q\)'s fixed pairs. By (c), within each group of \(Q\) all pairs of \(H\) have the same value, so setting that group variable to that value reproduces \(H\) in \(Q\)'s family. In words, a refinement fixes more pairs or merges more pairs together, and both operations can only shrink the family.</p>
 
+<p><strong>A quick test first.</strong> Conditions (a) and (b) give a cheap necessary test. Each process keeps two bitmasks per empty family in memory, one bit per vertex pair: the family's fixed edges and its fixed non-edges. A new spec can refine the family only if its own fixed edges include the first mask and its own fixed non-edges include the second. Two integer operations check this, and they rule out almost every family. Only a family that passes is read from the database and checked in full with Lemma 23.2. The second evolution run needed this test (Section 23.10). A store of 23,000 empty families took about 360 ms per lookup with the full check on every family, and about 9 ms with the masks.</p>
+
 <figure>
 <svg width="600" height="250" viewBox="0 0 600 250" font-family="Inter" font-size="13">
   <rect x="20" y="20" width="560" height="210" rx="14" fill="#f2f6fc" stroke="#2f5d9e"/>
@@ -1016,27 +1128,29 @@ where \(a_i\) and \(b_i\) are the \(i\)-th bits of the two masks and \(e_0\) is 
 <ul>
 <li>Matching is exact at the given labels. A relabelled copy of an empty family is solved again.</li>
 <li>Heredity is not yet exploited across sizes. If every graph of a spec on \(n\) vertices is bad, then every spec on \(n+1\) vertices whose restriction to the first \(n\) vertices refines it is also empty. The store does not check this.</li>
-<li>The refinement scan reads every empty family of the same cell and size, so it grows linearly with the store.</li>
+<li>The refinement scan still visits every empty family of the same cell and size. The bitmask test makes each visit cheap, but the cost of a lookup still grows linearly with the store. The second run's store reached 43,000 results and 340 MB.</li>
 <li>UNSAT answers are not stored with checkable proofs. CaDiCaL can emit DRAT proofs, and an independent checker could verify them.</li>
 </ul>
 </div>
 
 <h3 id="s23-5">23.5 The generator and its context</h3>
 
-<p>The evolved program defines <code>generate(ctx)</code> between the EVOLVE-BLOCK markers. The harness <a href="../shinka-cdes/examples/ramsey_search/gen_runner.py">gen_runner.py</a> runs it once per rung in a separate process, under a CPU budget enforced with <code>ITIMER_PROF</code> and a <code>BaseException</code>, exactly as in Stage 1. If the budget runs out inside <code>generate</code>, the harness uses <code>ctx.partial</code> when the generator has set it. The generator never sees the SAT solver, the scoring or the store directly. It reads a <code>GenContext</code>:</p>
+<p>The evolved program defines <code>generate(ctx)</code> between the EVOLVE-BLOCK markers. The harness <a href="../shinka-cdes/examples/ramsey_search/gen_runner.py">gen_runner.py</a> runs it once per rung in a separate process, under a CPU budget enforced with <code>ITIMER_PROF</code> and a <code>BaseException</code>, exactly as in Stage 1. If the budget runs out inside <code>generate</code>, the harness uses <code>ctx.partial</code> when the generator has set it. The generator never touches the SAT solver, the scoring or the store directly. It reads a <code>GenContext</code>, and two of its methods send specs to the harness to be solved:</p>
 
 <table>
 <tr><th>Field</th><th>Meaning</th></tr>
 <tr><td><code>r</code>, <code>s</code>, <code>n</code></td><td>the cell and the rung</td></tr>
 <tr><td><code>seed</code></td><td>the only source of randomness the generator may use</td></tr>
-<tr><td><code>max_subproblems</code></td><td>how many specs will be solved (6 in the current config); extras are ignored</td></tr>
+<tr><td><code>max_subproblems</code></td><td>how many returned specs will be solved (6 in the current config); extras are ignored</td></tr>
 <tr><td><code>conflicts</code></td><td>the SAT conflict budget per spec (500,000)</td></tr>
 <tr><td><code>budget</code>, <code>time_left()</code></td><td>CPU seconds for <code>generate</code> (60)</td></tr>
 <tr><td><code>seeds</code></td><td>good graphs on fewer vertices, largest first: witnesses from lower rungs, plus known records when seeds are enabled</td></tr>
-<tr><td><code>near_misses</code></td><td>up to five <code>(rows, violations)</code> pairs: the best budget-out graphs at this \(n\) from any earlier generation</td></tr>
+<tr><td><code>near_misses</code></td><td>up to five <code>(rows, violations)</code> pairs: the best graphs at this \(n\) in the store, from SAT's budget-outs and from the starting graphs of hinted specs, from any earlier generation</td></tr>
 <tr><td><code>tried</code></td><td>up to 40 recent results at this \(n\): label, status and number of groups</td></tr>
 <tr><td><code>kernel</code></td><td>the compiled kernel, for the generator's own computations</td></tr>
 <tr><td><code>log(**numbers)</code>, <code>partial</code></td><td>statistics for the feedback, and a fallback list of specs</td></tr>
+<tr><td><code>solve(spec, conflicts)</code>, <code>solve_many(specs, conflicts)</code></td><td>solve specs exactly now and return their results; <code>solve_many</code> uses the evaluator's four workers in parallel</td></tr>
+<tr><td><code>solve_left()</code></td><td>the conflicts left in this rung's pool for those calls</td></tr>
 </table>
 
 <p>Generators build specs with the helpers in <a href="../shinka-cdes/examples/ramsey_search/sp_lib.py">sp_lib.py</a>:</p>
@@ -1053,6 +1167,52 @@ where \(a_i\) and \(b_i\) are the \(i\)-th bits of the two masks and \(e_0\) is 
 <tr><td><code>induced</code>, <code>degree_bounds</code></td><td>utilities</td></tr>
 </table>
 
+<p><strong>Solving during generation.</strong> In the first evolution run, a generator returned its specs at the end and saw the answers only in the feedback of a later generation. It could not react to an answer within one evaluation. The run showed why that is a handicap (Section 23.9). A repair window that is proven empty says that the window should move, and a budget-out says that it should shrink. Both decisions need the answer while the generator is still running. Since the second run, a generator can call <code>ctx.solve(spec)</code> or <code>ctx.solve_many(specs)</code> and receive the results at once.</p>
+
+<figure>
+<svg width="700" height="300" viewBox="0 0 700 300" font-family="Inter" font-size="13">
+  <defs><marker id="ah11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#445"/></marker></defs>
+  <rect x="20" y="40" width="190" height="90" rx="8" fill="#f7f3fb" stroke="#7a4fa3"/>
+  <text x="115" y="66" text-anchor="middle" font-weight="700">generate(ctx)</text>
+  <text x="115" y="86" text-anchor="middle">evolved code, in its own</text>
+  <text x="115" y="104" text-anchor="middle">process, 60 CPU seconds</text>
+  <rect x="270" y="40" width="190" height="90" rx="8" fill="#e9f0fa" stroke="#2f5d9e"/>
+  <text x="365" y="66" text-anchor="middle" font-weight="700">gen_evaluate.py</text>
+  <text x="365" y="86" text-anchor="middle">SolveService: conflict pool,</text>
+  <text x="365" y="104" text-anchor="middle">store lookup, recorded results</text>
+  <rect x="520" y="40" width="160" height="90" rx="8" fill="#f1f8f4" stroke="#2e7d5b"/>
+  <text x="600" y="66" text-anchor="middle" font-weight="700">4 workers</text>
+  <text x="600" y="86" text-anchor="middle">subproblem.solve</text>
+  <text x="600" y="104" text-anchor="middle">(CEGAR + CaDiCaL)</text>
+  <path d="M210,70 L266,70" stroke="#445" stroke-width="1.8" marker-end="url(#ah11)"/>
+  <text x="238" y="30" text-anchor="middle" fill="#445">SOLVE_JSON: specs</text>
+  <text x="238" y="46" text-anchor="middle" fill="#888" font-size="11">(stdout)</text>
+  <path d="M270,104 L214,104" stroke="#445" stroke-width="1.8" marker-end="url(#ah11)"/>
+  <text x="240" y="150" text-anchor="middle" fill="#445">REPLY_JSON: results,</text>
+  <text x="240" y="166" text-anchor="middle" fill="#445">conflicts left (stdin)</text>
+  <path d="M460,70 L516,70" stroke="#445" stroke-width="1.8" marker-end="url(#ah11)"/>
+  <text x="488" y="60" text-anchor="middle" fill="#445">jobs</text>
+  <path d="M520,104 L464,104" stroke="#445" stroke-width="1.8" marker-end="url(#ah11)"/>
+  <text x="492" y="122" text-anchor="middle" fill="#445">results</text>
+  <ellipse cx="480" cy="212" rx="90" ry="14" fill="#fcf5ee" stroke="#b5651d"/>
+  <rect x="390" y="212" width="180" height="44" fill="#fcf5ee" stroke="none"/>
+  <path d="M390,212 L390,256 M570,212 L570,256" stroke="#b5651d"/>
+  <ellipse cx="480" cy="256" rx="90" ry="14" fill="#fcf5ee" stroke="#b5651d"/>
+  <text x="480" y="240" text-anchor="middle" font-weight="700">certificate store</text>
+  <path d="M365,130 L430,200" stroke="#445" stroke-width="1.6" marker-end="url(#ah11)" marker-start="url(#ah11)"/>
+  <text x="352" y="178" text-anchor="end" fill="#445">lookup first</text>
+  <path d="M600,130 L540,200" stroke="#445" stroke-width="1.6" marker-end="url(#ah11)" marker-start="url(#ah11)"/>
+  <text x="692" y="178" text-anchor="end" fill="#445">record every result</text>
+  <text x="115" y="230" text-anchor="middle" fill="#555">print() goes to stderr while</text>
+  <text x="115" y="248" text-anchor="middle" fill="#555">generate() runs</text>
+</svg>
+<figcaption><b>Figure 11.</b> The solve callback. The generator writes a request on its standard output and waits on its standard input. The evaluator answers from the certificate store when it can, solves the rest in its worker pool, keeps its own copy of every result, and writes the answers back.</figcaption>
+</figure>
+
+<p>Figure 11 shows the mechanism. The generator still runs in its own CPU-limited process. A call writes the specs as one line of JSON to the process's standard output and then waits on its standard input. The evaluator reads the line, answers each spec from the certificate store when it can, solves the others in its worker pool, records every result, and writes the answers back. While <code>generate</code> runs, <code>print</code> goes to standard error, so that the generator's own output cannot disturb this channel. The evaluator keeps its own copy of every result. Nothing the generator does inside its process can change what is scored.</p>
+
+<p>Each rung has a pool of conflicts for these calls, set by <code>RAMSEY_GEN_SOLVE_CONFLICTS</code> (3,000,000 in <span class="kbd-file">gen.yaml</span>). A spec may use at most <code>ctx.conflicts</code>. It is charged the conflicts it used, with a minimum of 1,000, so that a flood of tiny calls is not free. A spec that the store already answers costs nothing, even after the pool is spent. Once the pool is spent, a new spec comes back with the status <code>skipped</code>. A rung accepts at most 2,000 specs through these calls, counting store answers. The time spent solving does not count against the generator's CPU budget or its wall-clock limit. The solver works through about 40,000 conflicts per second per worker, so a full pool adds about 75 seconds of solving per rung when the specs are sent one at a time, and less when <code>solve_many</code> spreads them over the four workers. The results of these calls are scored exactly like the returned specs, and a witness found this way becomes a seed for the next rung.</p>
+
 <p>The contract in <span class="kbd-file">run_evo.py</span> (<code>GEN_CDES_CONTRACT</code>) requires that the generator keep the markers and signature, return valid specs, work for any \(r, s \ge 3\) and \(n \le 64\), respect the CPU budget, seed all randomness from <code>ctx.seed</code>, use only the standard library and <code>sp_lib</code>, and never hard-code graphs or tables keyed on the cell.</p>
 
 <h3 id="s23-6">23.6 Evaluation and scoring</h3>
@@ -1066,37 +1226,54 @@ where \(a_i\) and \(b_i\) are the \(i\)-th bits of the two masks and \(e_0\) is 
 <li class="i1"><span class="kw">for</span> \(n\) <span class="kw">in</span> \(L-2, L-1, L\)</li>
 <li class="i2">seeds \(\leftarrow\) witnesses in found with fewer than \(n\) vertices, plus known records if enabled</li>
 <li class="i2">tried, near_misses \(\leftarrow\) read from the certificate store for \((r,s,n)\)</li>
-<li class="i2">specs \(\leftarrow\) run <code>generate(ctx)</code> in a CPU-limited process; keep the first 6</li>
-<li class="i2">solve the specs in parallel (4 workers) with <code>subproblem.solve</code>, each under 500,000 conflicts, through the store</li>
-<li class="i2"><span class="kw">if</span> some spec returned a witness \(W\) <span class="kw">then</span> value \(\leftarrow 1\); found[\(n\)] \(\leftarrow W\)</li>
-<li class="i2"><span class="kw">else</span> \(v \leftarrow\) fewest best_violations among budget-outs; value \(\leftarrow 0.5\,(1+v)^{-1/3}\), or 0 if no spec ran out of budget</li>
+<li class="i2">\(v_{\text{ref}} \leftarrow\) fewest violations among the near misses given in ctx, or \(\infty\) if there are none</li>
+<li class="i2">run <code>generate(ctx)</code> in a CPU-limited process, answering its <code>ctx.solve</code> calls from a pool of 3,000,000 conflicts; keep the first 6 returned specs</li>
+<li class="i2">solve the returned specs in parallel (4 workers) with <code>subproblem.solve</code>, each under 500,000 conflicts, through the store</li>
+<li class="i2">results \(\leftarrow\) the results of the callbacks and of the returned specs</li>
+<li class="i2"><span class="kw">if</span> some result is a witness \(W\) <span class="kw">then</span> value \(\leftarrow 1\); found[\(n\)] \(\leftarrow W\)</li>
+<li class="i2"><span class="kw">else</span></li>
+<li class="i3">\(v \leftarrow\) fewest start_violations or best_violations among results not answered by the store</li>
+<li class="i3">value \(\leftarrow 0.5\,(1+v)^{-1/3}\) <span class="kw">if</span> \(v < v_{\text{ref}}\) <span class="kw">else</span> 0</li>
+<li class="i3">\(u \leftarrow\) number of results newly proven UNSAT with at least 1,000 conflicts</li>
+<li class="i3">value \(\leftarrow\) value \(+\ 0.1 \cdot \min(u, 6)/6\)</li>
 <li class="i2">total \(\leftarrow\) total + weight(\(n\)) · value <span class="cm">— weights 1, 2, 4</span></li>
 <li><span class="kw">return</span> total, or 0 if generate() failed on any rung</li>
 </ol></div>
 
-<p>The near-miss credit \(0.5\,e^{-\ln(1+v)/3}\) simplifies to \(0.5\,(1+v)^{-1/3}\). It is 0.5 at \(v = 0\) in principle, 0.25 at \(v = 7\), and 0.19 at \(v = 17\). A witness at a rung earns 1.0 and becomes a seed for the next rung. The maximum per cell is \(1 + 2 + 4 = 7\). A witness at the top rung is a new lower bound and is also written to <span class="kbd-file">FRONTIER_HITS.json</span>. The evaluation is deterministic for a given program and store state, because budgets count conflicts and the generator's randomness comes from <code>ctx.seed</code>.</p>
+<p>The near-miss credit \(0.5\,e^{-\ln(1+v)/3}\) simplifies to \(0.5\,(1+v)^{-1/3}\). It is 0.5 at \(v = 0\) in principle, 0.25 at \(v = 7\), and 0.19 at \(v = 17\). A witness at a rung earns 1.0 and becomes a seed for the next rung. The maximum per cell is \(1 + 2 + 4 = 7\). A witness at the top rung is a new lower bound and is also written to <span class="kbd-file">FRONTIER_HITS.json</span>.</p>
 
-<p>The text feedback lists every spec with its status, its numbers of groups and fixed pairs, the conflicts used, and the best violation count. Here is a real excerpt from the seed generator's evaluation:</p>
+<p>Two rules about partial credit were added after the first run (Section 23.9), and the second run used them. First, near-miss credit is paid only for a graph that the program produced itself and that beats the best near miss it was given, \(v_{\text{ref}}\). The program's own graphs are SAT's graphs and the starting graphs of its hinted specs. Results answered by the store come from earlier programs and do not count. A program that hands back a stored near miss, or repairs one without improving it, therefore earns nothing. Second, a spec newly proven UNSAT earns a little credit, because a proof settles part of the search space. Only proofs that took at least 1,000 conflicts count, and the credit is capped at 0.1 per rung. Without a witness, a rung is worth at most \(0.5 + 0.1 = 0.6\).</p>
 
-<pre><code class="language-plaintext">R(4,6;35) [open] value 0.167 x weight 2; 6 specs; generator log {'extensions': 0, 'repairs': 1}
-  - repair_v26_0: budget; groups=295 fixed_pairs=300 conflicts=500003 best_violations=26
-  - bc_k1_m35_N35_n35: unsat; groups=17 fixed_pairs=0 conflicts=338
-  - bc_k1_m36_N36_n35: unsat; groups=18 fixed_pairs=0 conflicts=199
-  ...
-Certificate store: 41 subproblems proven empty, 2 undecided at budget, 0 with witnesses</code></pre>
+<p>The reference \(v_{\text{ref}}\) comes from the shared store, so a score depends on the state of the store when the program ran. A program that would have earned near-miss credit early in a run earns none later, once better near misses are stored. The evaluation is otherwise repeatable: budgets count conflicts, and the generator's randomness comes from <code>ctx.seed</code>. One source of noise remains. A generator whose loops stop on <code>ctx.time_left()</code> does slightly different amounts of work under different machine loads. The seed generator scored 1.433 in the second run and 1.494 in a standalone check.</p>
 
-<p>The config <a href="../shinka-cdes/examples/ramsey_search/gen.yaml">gen.yaml</a> sets <code>task: generator</code>. <span class="kbd-file">run_evo.py</span> then uses the generator system message and contract, and calls <span class="kbd-file">gen_evaluate.py</span>. Its <code>gen_env</code> section sets the environment variables of the evaluator: cell 4,6; rungs \(-2, -1, 0\); no known seeds; 500,000 conflicts; 6 specs; 60 CPU seconds; 4 workers; and the store path.</p>
+<p>The text feedback states the reference and the program's own best near miss for each rung, with the credit each part earned. It summarises the callbacks, lists the eight callback results with the fewest violations, and lists every returned spec with its status, its numbers of groups and fixed pairs, the conflicts used, and both violation counts. Here is a real excerpt from the best program of the second run, at the open rung:</p>
+
+<pre><code class="language-plaintext">R(4,6;36) [open] value 0.307 x weight 4; 6 specs; generator log {'start_violations': 13, ...}
+  near miss: best given in ctx.near_misses = 14, best of your own = 13 -> credit 0.207 (only a graph
+    with fewer violations than the best given counts); newly proven empty specs: 45 -> credit 0.100
+  ctx.solve: 63 specs in 13 calls, 2821262 of 3000000 conflicts used; budget 18, unsat 45
+  - [solve] aw_v13_w7_2253046: unsat; groups=224 fixed_pairs=406 conflicts=7097 start_violations=13
+  - [solve] aw_v13_w9_12248523: budget; groups=279 fixed_pairs=351 conflicts=100002 start_violations=13 best_violations=83
+  - [solve] aw_v13_w8_13819028: unsat; groups=252 fixed_pairs=378 conflicts=25745 start_violations=13
+  ...</code></pre>
+
+<p>The budget-out lines show the pattern of Section 23.10. The window starts from a graph with 13 violations, and the best graph SAT proposes inside it has 83.</p>
+
+<p>The config <a href="../shinka-cdes/examples/ramsey_search/gen.yaml">gen.yaml</a> sets <code>task: generator</code>. <span class="kbd-file">run_evo.py</span> then uses the generator system message and contract, and calls <span class="kbd-file">gen_evaluate.py</span>. Its <code>gen_env</code> section sets the environment variables of the evaluator: cell 4,6; rungs \(-2, -1, 0\); no known seeds; 500,000 conflicts per spec; 6 returned specs; 60 CPU seconds; a pool of 3,000,000 conflicts per rung for callbacks; 4 workers; and the store path.</p>
 
 <h3 id="s23-7">23.7 The seed generator</h3>
 
-<p>The seed, <a href="../shinka-cdes/examples/ramsey_search/initial_generator.py">initial_generator.py</a>, mixes three kinds of spec.</p>
+<p>The seed, <a href="../shinka-cdes/examples/ramsey_search/initial_generator.py">initial_generator.py</a>, mixes four kinds of spec. The window repairs of item 2 were added for the second run, to show evolution how to use the callback.</p>
 <ol>
   <li><strong>Extensions.</strong> When a seed graph on \(n-1\) vertices exists, delete 4 to 6 random vertices and add one more than were deleted. This gives roughly 150 to 250 free pairs.</li>
+  <li><strong>Window repairs through the callback.</strong> Take the best near miss, from the store or from a local search run for half of the CPU budget. Choose windows of 7 vertices that touch every violated set, which gives about 210 to 220 free pairs, a size that SAT decides (Section 23.8). Solve them four at a time with <code>ctx.solve_many</code>. After a few batches with no budget-out, refresh the near miss with a short local search, and stop after 20 refreshes in a row that do not lower its violations.</li>
   <li><strong>Repairs.</strong> Take the best stored near misses, plus a fresh near miss from <code>sp_lib.local_search</code> run for most of the CPU budget. Find a set of at most 10 vertices that touches every violated set, pad it with random vertices to 10, and free every pair that touches them. If no such cover exists, skip the near miss. A violation left entirely inside fixed pairs would make the spec trivially empty.</li>
   <li><strong>Layouts.</strong> Fill the remaining slots with block-circulant layouts of at most 90 variables that do not yet appear in <code>ctx.tried</code>.</li>
 </ol>
 
-<p>On \(R(4,6)\) with the <span class="kbd-file">gen.yaml</span> settings, the seed scores <strong>0.524</strong> in about 5.5 minutes of wall time. Its repairs run out of budget at 34 and 35 vertices with 17 and 26 violations, and its repair at 36 vertices is proven empty. Its other five slots per rung go to single-circulant layouts, all proven empty in under 500 conflicts. The score is \(1 \times 0.191 + 2 \times 0.167 + 4 \times 0 = 0.524\).</p>
+<p>The first seed had no window repairs. On \(R(4,6)\) with the <span class="kbd-file">gen.yaml</span> settings it scored <strong>0.524</strong> under the first scoring rule, in about 5.5 minutes of wall time. Its repairs ran out of budget at 34 and 35 vertices with 17 and 26 violations, and its repair at 36 vertices was proven empty. Its other five slots per rung went to single-circulant layouts, all proven empty in under 500 conflicts. The score was \(1 \times 0.191 + 2 \times 0.167 + 4 \times 0 = 0.524\).</p>
+
+<p>The current seed scores between 1.43 and 1.49 on an empty store, in about 3.5 minutes. At \(n = 34\) its window loop sent 176 windows and used 2.4 million conflicts. 175 windows were proven UNSAT, and none contained a good graph. At \(n = 36\) its near miss had 52 violations, too many for a 7-vertex window to touch, so it solved no window at all and spent its CPU on the returned specs instead.</p>
 
 <h3 id="s23-8">23.8 Measurements made while building the harness</h3>
 
@@ -1106,30 +1283,99 @@ Certificate store: 41 subproblems proven empty, 2 undecided at budget, 0 with wi
 <tr><td>Does a hint help repairs?</td><td>Yes, once phases are set after the variables exist. The first near miss equals the hint (42 against 116 without). One repair took 9 s instead of 33 s.</td></tr>
 <tr><td>Is <code>subproblem.solve</code> slower than <code>sat_search.py</code>?</td><td>No. On an idle machine both reach about 3,100 iterations and 280,000 clauses on \(R(3,10;40)\) 3×14 in 150 s.</td></tr>
 <tr><td>Does AlphaEvolve's \((3,13;60)\) graph extend to 61?</td><td>Not within reach: impossible for \(d \le 6\), budget-out at \(d = 8\) (Section 22.4).</td></tr>
+<tr><td>How large can a repair window be at 500,000 conflicts?</td><td>From the first run on \(R(4,6)\): below 240 free groups every repair was decided, all of them UNSAT. From 240 to 279, 24 were UNSAT and 9 ran out of budget. From 280 to 319, 17 were UNSAT and 97 ran out. From 360 up, all 21 ran out.</td></tr>
+<tr><td>How fast is the solver?</td><td>About 40,000 conflicts per second per worker, measured over 334 stored results of the first run.</td></tr>
 </table>
 
 <h3 id="s23-9">23.9 The first generator evolution run</h3>
 
-<p>The first run with <span class="kbd-file">gen.yaml</span> is in progress in <span class="kbd-file">results/results_gen</span>. At the time of writing it has evaluated eight programs. The table lists the per-rung values and the combined score.</p>
+<p>The first run with <span class="kbd-file">gen.yaml</span> ran on 10 December 2026 in <span class="kbd-file">results/results_gen</span>. It used the first scoring rule: near-miss credit for the fewest <code>best_violations</code> among the budget-outs, and nothing for a UNSAT proof. There was no callback. The run was stopped at generation 22, after it had spent $1.80 of its $2.00 cap, because its best score had not moved since generation 4.</p>
 
 <table>
-<tr><th class="num">Gen</th><th class="num">Score</th><th>n = 34 (weight 1)</th><th>n = 35 (weight 2)</th><th>n = 36 (weight 4)</th><th>What the specs were</th></tr>
-<tr><td class="num">0</td><td class="num">0.524</td><td>0.191 (v = 17)</td><td>0.167 (v = 26)</td><td>0 (all UNSAT)</td><td>seed: one repair + circulants</td></tr>
-<tr><td class="num">1</td><td class="num">0</td><td>0</td><td>0</td><td>0 (no specs)</td><td>small repairs, all UNSAT</td></tr>
-<tr><td class="num">2</td><td class="num">0</td><td>0</td><td>0</td><td>0</td><td>repairs and layouts, all UNSAT</td></tr>
-<tr><td class="num">3</td><td class="num">0.919</td><td>0</td><td>0.159 (v = 30)</td><td>0.150 (v = 36)</td><td>3×12 and 3×13 layouts, budget-outs</td></tr>
-<tr><td class="num">5</td><td class="num">1.322</td><td>0.167 (v = 26)</td><td>0.203 (v = 14)</td><td>0.187 (v = 18)</td><td>layouts up to 85 variables: 4×9, 4×10, 5×7</td></tr>
-<tr><td class="num">6</td><td class="num">0</td><td>0</td><td>0</td><td>0</td><td>repairs with 6 to 9 freed vertices, all UNSAT</td></tr>
-<tr><td class="num">7</td><td class="num">0</td><td>0</td><td>0</td><td>0</td><td>repairs, all UNSAT (several answered from the store)</td></tr>
+<tr><th class="num">Gen</th><th class="num">Score</th><th>What happened</th></tr>
+<tr><td class="num">0</td><td class="num">0.524</td><td>the seed: one repair and five circulant layouts per rung</td></tr>
+<tr><td class="num">1, 2, 6, 7, 8</td><td class="num">0</td><td>small repairs, all proven UNSAT</td></tr>
+<tr><td class="num">3</td><td class="num">0.919</td><td>3×12 and 3×13 layouts that ran out of budget</td></tr>
+<tr><td class="num">4</td><td class="num">1.349</td><td>local search to near misses with 16, 14 and 18 violations at \(n = 34, 35, 36\), then repairs of them</td></tr>
+<tr><td class="num">5</td><td class="num">1.322</td><td>large layouts (4×9, 4×10, 5×7) that ran out of budget</td></tr>
+<tr><td class="num">9 to 21</td><td class="num">1.349 ten times</td><td>repairs of the near misses that generation 4 had stored; the other three programs in this range scored 1.058, 0.885 and 0 (a crash)</td></tr>
 </table>
 
-<p>The store for this run now holds 80 UNSAT results and 27 budget-outs across the three rungs. Three observations stand out.</p>
+<p>Eleven programs scored exactly 1.349, generation 4 and ten after it, and no rung was ever solved. An inspection of the run explained the plateau.</p>
 
-<p><strong>Repairs of local-search near misses are usually empty.</strong> Generations 1, 2, 6 and 7 proposed repairs that free 4 to 9 vertices around a near miss with 14 to 56 violations. CaDiCaL proved all of them empty, most within a few thousand conflicts. A near miss from local search is a local optimum, and the evidence says that the neighbourhood of such a graph, even with up to 9 vertices re-solved, contains no good graph. Each proof is a certificate and is never re-solved, but none earns a point.</p>
+<p><strong>The plateau was a copy of the store.</strong> The score 1.349 is exactly the near-miss credit for 16, 14 and 18 violations: \(1 \times 0.194 + 2 \times 0.203 + 4 \times 0.187\). Generation 4 found these graphs, and the store kept them. Every later top program read them from <code>ctx.near_misses</code>, freed 9 to 12 vertices of each, and asked SAT to repair them with the graph as hint. Under hint phases the first model is the hint itself (Section 23.3), and every later model of the CEGAR loop had more violations. A repair that ran out of budget therefore reported its own starting graph. Of the 194 repairs that ran out of budget in this run, all 194 reported exactly the violation count they started from. The score measured how well a program copied the store's best graphs, and the score of its own work was hidden.</p>
 
-<p><strong>The score rewards running out of budget.</strong> A spec earns near-miss credit only when it ends in a budget-out, because only then does it report <code>best_violations</code>. A UNSAT proof earns nothing. Generation 5 found the best score by filling its slots with large block layouts that SAT cannot decide within 500,000 conflicts. Its best near miss, 14 violations at \(n = 35\), came from the 5×7 layout with 85 variables. This behaviour is a rational response to the scoring rule. It also exposes a gap in the scoring. The run does not yet reward settling regions of the search space.</p>
+<p><strong>The repair windows were too large.</strong> The generators freed 261 to 330 pairs. The second-to-last row of the table in Section 23.8 shows that windows of that size mostly run out of 500,000 conflicts. The system prompt had claimed that repairs with 150 to 400 groups are decided in seconds, and it now quotes the measured numbers instead.</p>
 
-<p><strong>Generators use little of their CPU budget.</strong> The evolved generators spend 8 to 12 seconds of the 60 available, so they produce near misses with short local searches. The seed spent 57 seconds.</p>
+<p><strong>The score rewarded running out of budget.</strong> Only a budget-out reported <code>best_violations</code>, so only a budget-out earned credit. A UNSAT proof earned nothing. Generation 5 found its score by filling its slots with large block layouts that SAT cannot decide. This was a rational response to the scoring rule, and it exposed a gap in the rule: the run did not reward settling regions of the search space.</p>
+
+<p><strong>A re-score.</strong> Seven programs of the run were evaluated again with the new rules of Section 23.6, once on an empty store and once on a copy of the run's final store. The empty store measures a program's own work. The copy measures what the program would have earned if the run had continued.</p>
+
+<table>
+<tr><th class="num">Gen</th><th class="num">Old score</th><th class="num">Empty store</th><th class="num">Run's final store</th></tr>
+<tr><td class="num">0 (seed)</td><td class="num">0.524</td><td class="num">1.123</td><td class="num">0.100</td></tr>
+<tr><td class="num">3</td><td class="num">0.919</td><td class="num">0.365</td><td class="num">0.500</td></tr>
+<tr><td class="num">4</td><td class="num">1.349</td><td class="num">1.063</td><td class="num">0.000</td></tr>
+<tr><td class="num">5</td><td class="num">1.322</td><td class="num">0.000</td><td class="num">0.000</td></tr>
+<tr><td class="num">9</td><td class="num">1.349</td><td class="num">1.196</td><td class="num">0.000</td></tr>
+<tr><td class="num">11</td><td class="num">0.885</td><td class="num">1.296</td><td class="num">0.333</td></tr>
+<tr><td class="num">21</td><td class="num">1.349</td><td class="num">1.351</td><td class="num">0.300</td></tr>
+</table>
+
+<p>On the run's store, generations 4 and 9 score nothing, because they only repaired stored graphs. Generation 5 scores nothing on either store. On an empty store it proposes only layouts that are decided in under 1,000 conflicts. Generation 11 had been ranked low by the old rule, and on an empty store its local search reaches 11 violations at \(n = 34\), the best of the seven. Across the re-score, all 81 hinted repairs that ran out of budget ended with SAT's best graph worse than the starting graph, for example 55 violations from a start of 16.</p>
+
+<p>These findings led to four changes, all in place for the second run: the starting graph is reported apart from SAT's graphs (Section 23.3), partial credit follows the two rules of Section 23.6, generators can call the solver during generation (Section 23.5), and the system prompt quotes the measured window sizes.</p>
+
+<h3 id="s23-10">23.10 The second generator evolution run</h3>
+
+<p>The second run used the same configuration with the changes above, a new results directory, <span class="kbd-file">results/results_gen2</span>, and an empty store. It ran from 21:43 on 10 December to 07:58 the next morning and evaluated 104 programs, up to generation 102. It was stopped by hand. From 02:05, OpenRouter refused almost every request with "402 Payment Required", because the account balance no longer covered a request with <code>max_tokens</code> of 65,535. The run itself spent $0.96 of its $2.00 cap. No rung was solved.</p>
+
+<p><strong>Scores.</strong> The best program scored 1.530 (generation 27), followed by 1.511 (generation 19) and the seed's 1.433. Both of the best programs earned their lead at the open rung, where each produced a graph with fewer violations than the store's best at the time. 56 of the 104 programs scored exactly 0.7. That is the most that UNSAT credit alone can give, \(0.1 \times (1 + 2 + 4)\), so this credit saturated and stopped separating programs. Eight programs failed, through errors in their own code or through wall timeouts during the memory problem described below.</p>
+
+<p><strong>The callback was used at once.</strong> 281 of the 288 rungs that programs completed used <code>ctx.solve</code>, with a median of 132 specs per rung. The first child to use it heavily sent 2,000 specs per rung, of which about 97% were invalid, because it listed some vertex pairs twice. Invalid specs cost no conflicts, the error text reached the LLM in the feedback, and later children built valid specs. By the end, the store held 33,904 UNSAT results and 9,193 budget-outs.</p>
+
+<figure>
+<svg width="700" height="300" viewBox="0 0 700 300" font-family="Inter" font-size="12">
+  <line x1="60" y1="250" x2="600" y2="250" stroke="#999"/>
+  <line x1="60" y1="30" x2="60" y2="250" stroke="#999"/>
+  <g fill="#666" text-anchor="end">
+    <text x="54" y="254">0</text><text x="54" y="214">10</text><text x="54" y="174">20</text>
+    <text x="54" y="134">30</text><text x="54" y="94">40</text><text x="54" y="54">50</text>
+  </g>
+  <g stroke="#eee"><line x1="60" y1="210" x2="600" y2="210"/><line x1="60" y1="170" x2="600" y2="170"/><line x1="60" y1="130" x2="600" y2="130"/><line x1="60" y1="90" x2="600" y2="90"/><line x1="60" y1="50" x2="600" y2="50"/></g>
+  <g fill="#666" text-anchor="middle">
+    <text x="60" y="268">21:40</text><text x="137" y="268">22:00</text><text x="253" y="268">22:30</text>
+    <text x="369" y="268">23:00</text><text x="484" y="268">23:30</text><text x="600" y="268">00:00</text>
+  </g>
+  <text x="330" y="290" text-anchor="middle" fill="#444">time of day (no change after 23:37 until the run stopped at 07:58)</text>
+  <text x="18" y="140" text-anchor="middle" fill="#444" transform="rotate(-90 18 140)">fewest violations in the store</text>
+  <path d="M60,178 H63.9 V198 H117.9 V202 H129.4 V206 H372.4 V210 H465 V214 H600" fill="none" stroke="#2f5d9e" stroke-width="2.2"/>
+  <path d="M63.9,138 H67.7 V142 H106.3 V150 H121.7 V154 H511.3 V158 H600" fill="none" stroke="#2e7d5b" stroke-width="2.2"/>
+  <path d="M71.6,38 H90.9 V106 H156.4 V186 H191.1 V194 H326.1 V198 H600" fill="none" stroke="#c0392b" stroke-width="2.6"/>
+  <text x="606" y="218" fill="#2f5d9e">n = 34: 9</text>
+  <text x="606" y="162" fill="#2e7d5b">n = 35: 23</text>
+  <text x="606" y="196" fill="#c0392b" font-weight="700">n = 36: 13</text>
+  <text x="96" y="80" fill="#c0392b">53 → 36: SAT model of the 3×12 layout</text>
+</svg>
+<figcaption><b>Figure 12.</b> The fewest violations among the graphs in the store of the second run, by rung, over time. Every drop came in the first two hours. The first run ended at 16, 14 and 18 violations for \(n = 34, 35, 36\).</figcaption>
+</figure>
+
+<p><strong>Near misses improved across generations, then stalled.</strong> Figure 12 shows the store's best graphs. At the open rung \(n = 36\) the best fell from 53 violations to 36, 16, 14 and finally 13 within the first hour. At 34 and 35 vertices it reached 9 and 23. All three numbers stopped moving by 23:37, more than two hours before the API problem began. The first run had ended at 16, 14 and 18.</p>
+
+<p><strong>Where the gains came from.</strong> The drops came from the generators' own local search and from SAT models of block layouts. The step from 53 to 36 was the best graph that SAT proposed inside the 3×12 layout before it ran out of budget, a layout that Stage 3 had proven empty with symmetry breaking. Repairs did not produce the gains. No spec found a witness, and among the 9,174 hinted specs that ran out of budget, SAT's best graph beat the starting graph only 4 times. The windows around the best near misses were proven empty one after another.</p>
+
+<p><strong>The calibration test is still open.</strong> Known 35-vertex graphs exist (Exoo's), and the run withheld them, so rung 35 asked whether the method could rediscover a record-size graph unaided. Its best near miss there had 23 violations, so the answer so far is no.</p>
+
+<p><strong>Problems found and fixed during the run.</strong> Two fixes changed speed and memory only, with identical results, and were applied while the run was live. The refinement lookup had parsed and checked every empty family for every spec, so a generator that sent 2,000 specs per rung kept the evaluator busy for minutes. The bitmask test of Section 23.4 fixed that. The first version of the cache behind that test kept every parsed family in memory, about 1.3 GB per process once the store held 23,000 families. With five processes per evaluation and two evaluations at a time, the machine ran short of memory, workers were killed, and evaluations took up to 17 minutes. The cache now keeps only the masks, about 10 MB, and one store and one worker pool serve a whole evaluation. A third problem changed scores, so it was fixed only after the run: a hinted spec whose fixed edges already contained a \(K_4\) returned UNSAT before its starting graph was measured. One program lost the credit for a graph with 11 violations at \(n = 34\), below the store's best of 12, for this reason.</p>
+
+<div class="box ex"><div class="tag">What the two runs show</div>
+<ul>
+<li>The harness now scores a program's own work, and evolution responded to the callback at once.</li>
+<li>Near misses from local search are local optima. Exact search around them, in windows of up to about 9 vertices, has found nothing in thousands of proofs.</li>
+<li>SAT has decided windows and layouts, and it has produced one useful starting graph from an undecided layout. It has not lowered the violation count of a near miss.</li>
+<li>The UNSAT credit saturates at 0.7, and the near-miss reference moves with the store. Together they make later programs hard to compare with earlier ones.</li>
+</ul>
+</div>
 
 <p>These observations feed directly into the first items of Part V.</p>
 
@@ -1142,8 +1388,8 @@ Certificate store: 41 subproblems proven empty, 2 undecided at budget, 0 with wi
 
 <h3 id="s24-1">24.1 Reward proofs as well as near misses</h3>
 <div class="box idea"><div class="tag">Direction</div>
-<p>The generator score gives nothing for a UNSAT proof, so evolution drifts toward specs that run out of budget (Section 23.9). A better rule would give each proof credit for the part of the search space it removes. One option credits a proof by the number of group variables in the emptied family. That number is the base-2 logarithm of how many graphs the proof rules out. Another credits the conflicts a proof needed, because a proof that took effort was not obvious. A small penalty for specs answered from the store would discourage re-proposals. The rule must still rank a witness far above any amount of proof credit.</p>
-<p><em>Start in:</em> the computation of <code>value</code> in <code>gen_evaluate.evaluate</code>.</p>
+<p>In the first run the generator score gave nothing for a UNSAT proof, so evolution drifted toward specs that run out of budget (Section 23.9). The second run added a first version of proof credit: 0.1 per rung, in proportion to the share of newly proven specs, for proofs that took at least 1,000 conflicts. It saturated. 56 of 104 programs scored exactly 0.7, the most that proof credit alone can give (Section 23.10). A better rule would give each proof credit for the part of the search space it removes. One option credits a proof by the number of group variables in the emptied family. That number is the base-2 logarithm of how many graphs the proof rules out. Another credits the conflicts a proof needed, because a proof that took effort was not obvious. A small penalty for specs answered from the store would discourage re-proposals. The rule must still rank a witness far above any amount of proof credit.</p>
+<p><em>Start in:</em> <code>rung_value</code> in <code>gen_evaluate.py</code>.</p>
 </div>
 
 <h3 id="s24-2">24.2 Partly symmetric subproblems</h3>
@@ -1158,10 +1404,10 @@ Certificate store: 41 subproblems proven empty, 2 undecided at budget, 0 with wi
 <p><em>Start in:</em> a helper <code>split(spec, variables)</code> in <code>sp_lib.py</code>, and <code>CertStore</code> in <code>subproblem.py</code>.</p>
 </div>
 
-<h3 id="s24-4">24.4 Run the 29 undecided layouts on the cluster</h3>
+<h3 id="s24-4">24.4 Run the 27 undecided layouts on the cluster</h3>
 <div class="box idea"><div class="tag">Direction</div>
-<p>The sweep of Section 22.6 is ready to run. A Slurm array script would read one entry of <span class="kbd-file">undecided_layouts.json</span> per task, call <code>sat_search.cegar</code> (or <code>subproblem.solve</code> with a large conflict budget and a store on the shared filesystem), and log the result. Running the smallest layouts first gives early answers. Results should flow into the certificate store, so that later generator runs inherit them.</p>
-<p><em>Start in:</em> <span class="kbd-file">sat_search.py</span> <code>_job</code>, and the repository's existing Slurm batch file in <span class="kbd-file">scripts/</span>.</p>
+<p>The local second pass of Section 22.6 gave each layout 60 minutes and decided 2 of 29. The remaining 27 need more than time. A Slurm array script would read one entry of <span class="kbd-file">undecided_layouts.json</span> per task, split it into cubes (Section 24.3), and call <code>sat_search.cegar</code> or <code>subproblem.solve</code> on each cube with a store on the shared filesystem. Running the smallest layouts first gives early answers. Results should flow into the certificate store, so that later generator runs inherit them.</p>
+<p><em>Start in:</em> <span class="kbd-file">run_undecided.py</span>, <span class="kbd-file">sat_search.py</span> <code>_job</code>, and the repository's existing Slurm batch file in <span class="kbd-file">scripts/</span>.</p>
 </div>
 
 <h3 id="s24-5">24.5 Canonical forms and automorphisms</h3>
@@ -1172,7 +1418,7 @@ Certificate store: 41 subproblems proven empty, 2 undecided at budget, 0 with wi
 
 <h3 id="s24-6">24.6 Strengthen the certificate store</h3>
 <div class="box idea"><div class="tag">Direction</div>
-<p>The store could exploit heredity across sizes (Section 23.4). It could index empty families so that the refinement scan does not read every row. It could also keep DRAT proofs from CaDiCaL for each UNSAT answer, so that an independent checker such as drat-trim can confirm them. Proof logging would turn the store into a set of independently checkable results. Such results matter if the project ever publishes exclusion results for named layouts.</p>
+<p>The store could exploit heredity across sizes (Section 23.4). Since the second run, a bitmask test makes each family check cheap (Section 23.4), but every lookup still visits every empty family of the same size. An index, for example keyed on the hint graph of each repair family, would avoid the scan. It could also keep DRAT proofs from CaDiCaL for each UNSAT answer, so that an independent checker such as drat-trim can confirm them. Proof logging would turn the store into a set of independently checkable results. Such results matter if the project ever publishes exclusion results for named layouts.</p>
 <p><em>Start in:</em> <code>CertStore.lookup</code> and <code>CertStore.record</code>.</p>
 </div>
 
@@ -1189,12 +1435,18 @@ Certificate store: 41 subproblems proven empty, 2 undecided at budget, 0 with wi
 
 <h3 id="s24-9">24.9 Calibrate, then move to the open rung with seeds</h3>
 <div class="box idea"><div class="tag">Direction</div>
-<p>The current run withholds the known 35-vertex graphs, so its rung at 35 is a calibration test: can the method rediscover a record-size graph unaided? After that test, setting <code>RAMSEY_GEN_USE_SEEDS=1</code> gives generators Exoo's graphs and lets them focus on 36 vertices. Adding <code>3,13</code> to <code>RAMSEY_GEN_CELLS</code> brings in AlphaEvolve's 60-vertex graph. The ShinkaEvolve experience suggests budgeting about 150 samples per configuration before drawing conclusions.</p>
+<p>Both runs withheld the known 35-vertex graphs, so their rung at 35 was a calibration test: can the method rediscover a record-size graph unaided? Neither run passed it. The second run's best graph at 35 vertices had 23 violations (Section 23.10). A run with the seeds is still worth doing meanwhile. Setting <code>RAMSEY_GEN_USE_SEEDS=1</code> gives generators Exoo's graphs and lets them focus on 36 vertices. Adding <code>3,13</code> to <code>RAMSEY_GEN_CELLS</code> brings in AlphaEvolve's 60-vertex graph. The ShinkaEvolve experience suggests budgeting about 150 samples per configuration before drawing conclusions.</p>
 </div>
 
 <h3 id="s24-10">24.10 Beyond 64 vertices, and other cells</h3>
 <div class="box idea"><div class="tag">Direction</div>
-<p>Eight of AlphaEvolve's nine improvements are on 99 or more vertices, where competition is thinner. Reaching them needs a kernel with 128-bit or 256-bit rows. Before that work, a one-day pilot should test whether SAT helps on a known circulant record of that size. A circulant on 237 vertices has 118 orbit variables. That count is within SAT's range here. The open question is clause length: an independent set of size 20 gives a clause of up to 118 literals. Such a clause prunes far less than a short clique clause. Closer to home, several cells fit under 64 vertices and are not yet in any suite, including \(R(3,12)\), \(R(4,7)\), \(R(4,8)\) and \(R(5,5)\). Their record sizes should be confirmed in Radziszowski's survey before use.</p>
+<p>Eight of AlphaEvolve's nine improvements are on 99 or more vertices. By December 2026 these cells were crowded, with new records posted almost daily (Section 22.7). The extension loop of <span class="kbd-file">extend_big.py</span> already works on them without a kernel. Its next steps are \(d \ge 1\) sweeps, and a time limit per exact search so that one hard independent-set search cannot use a whole attempt. Evolving local search or generators at these sizes still needs a kernel with 128-bit or 256-bit rows. Before that work, a one-day pilot should test whether SAT helps on a known circulant record of that size. A circulant on 237 vertices has 118 orbit variables. That count is within SAT's range here. The open question is clause length: an independent set of size 20 gives a clause of up to 118 literals. Such a clause prunes far less than a short clique clause. Closer to home, several cells fit under 64 vertices and are not yet in any suite, including \(R(3,12)\), \(R(4,7)\), \(R(4,8)\) and \(R(5,5)\). Their record sizes should be confirmed in Radziszowski's survey before use.</p>
+</div>
+
+<h3 id="s24-11">24.11 Let local search and SAT share one loop</h3>
+<div class="box idea"><div class="tag">Direction</div>
+<p>In the second run, every drop in the best near miss came from local search or from a SAT model of a block layout. Thousands of exact repairs around the best near misses were all empty (Section 23.10). Each of those proofs still carries information: it says that no good graph agrees with the near miss outside the freed window. A combined loop could use that information. Local search could treat a window proven empty as a constraint, and move only in ways that change some pair outside that window. In the other direction, the best graphs that SAT proposes inside undecided layouts could become starting points for local search, as the 3×12 layout's graph did. The callback makes both directions possible inside one generator.</p>
+<p><em>Start in:</em> <span class="kbd-file">initial_generator.py</span> (<code>_window_repairs</code>) and <code>sp_lib.local_search</code>.</p>
 </div>
 
 <h2 id="s25">25. Glossary</h2>
@@ -1226,16 +1478,20 @@ Certificate store: 41 subproblems proven empty, 2 undecided at budget, 0 with wi
 <dt>Node limit</dt><dd>A cap on search nodes per kernel call. Check <code>aborted()</code>.</dd>
 <dt>Orbit variable</dt><dd>One SAT variable for a whole orbit of pairs under a symmetry group.</dd>
 <dt>Record size</dt><dd>\(L-1\) for a cell with lower bound \(L\).</dd>
+<dt>Reference near miss</dt><dd>\(v_{\text{ref}}\): the fewest violations among the near misses given to a generator. Only a graph of its own below this earns near-miss credit (Section 23.6).</dd>
 <dt>Refinement</dt><dd>A spec whose family is a subset of another's by fixing or merging pairs (Lemma 23.2).</dd>
 <dt>Repair</dt><dd>A spec that keeps a near miss fixed except for the pairs touching a few freed vertices.</dd>
 <dt>Rung</dt><dd>One size \(n\) in a ladder such as \(L-2, L-1, L\).</dd>
 <dt>Seed</dt><dd>Three meanings. A seed program is the starting point of evolution. A seed graph is a known good graph given to a generator. A random seed initialises a random number generator.</dd>
+<dt>Solve callback</dt><dd><code>ctx.solve</code> and <code>ctx.solve_many</code>: exact answers for specs while <code>generate</code> runs, from a conflict pool per rung (Section 23.5).</dd>
 <dt>Spec</dt><dd>A subproblem as a dictionary (Section 23.2).</dd>
+<dt>Starting graph</dt><dd>A hinted spec's hint projected onto its groups. Reported as <code>start_violations</code>, apart from SAT's own graphs (Section 23.3).</dd>
 <dt>Stepping suite</dt><dd>The Stage 2 training suite with rungs \(L-2\) and \(L-1\) for each open cell.</dd>
 <dt>Symmetry breaking</dt><dd>Clauses that remove symmetric copies of solutions while keeping one of each (Section 22.3).</dd>
 <dt>Tabu</dt><dd>A short-term ban on undoing a recent move in a local search.</dd>
 <dt>UNSAT</dt><dd>A proof that no assignment satisfies the clauses. Here, a proof that a family contains no good graph.</dd>
 <dt>Violation</dt><dd>A \(K_r\) or an \(I_s\) in a candidate graph; a falsified clause.</dd>
+<dt>Window</dt><dd>The set of freed vertices in a repair. A window of 7 vertices on 34 to 36 vertices frees about 210 to 220 pairs.</dd>
 <dt>Witness</dt><dd>An \((r,s;n)\) graph, verified twice.</dd>
 </dl>
 
@@ -1251,11 +1507,16 @@ Certificate store: 41 subproblems proven empty, 2 undecided at budget, 0 with wi
 <tr><td><code>evaluate.py</code>, <code>task_runner.py</code>, <code>instance_pool.json</code></td><td>1–2</td><td>solver evaluator, per-task harness, known witnesses for extension instances</td></tr>
 <tr><td><code>cdes_small.yaml</code>, <code>frontier.yaml</code></td><td>1–2</td><td>configs for solver evolution and frontier training</td></tr>
 <tr><td><code>sat_search.py</code>, <code>test_sat_search.py</code></td><td>3</td><td>CEGAR over block layouts and extensions; command-line campaigns</td></tr>
+<tr><td><code>run_undecided.py</code></td><td>3</td><td>re-runs the queued layouts of <code>undecided_layouts.json</code> with a longer time limit</td></tr>
+<tr><td><code>extend_big.py</code></td><td>3</td><td>delete \(d\), add \(d+1\) for record graphs of any size, without the kernel</td></tr>
+<tr><td><code>witnesses/build_witnesses.py</code>, <code>witnesses/fetch_sources.sh</code>, <code>witnesses/frontier_witnesses.json</code></td><td>3</td><td>published record witnesses: download, exact check, and the collected file</td></tr>
+<tr><td><code>results/extend_big/</code></td><td>3</td><td>extension logs, one JSON line per attempt, and any graph found</td></tr>
 <tr><td><code>subproblem.py</code>, <code>test_subproblem.py</code></td><td>4</td><td>the spec format, the exact solver, verification, the certificate store</td></tr>
 <tr><td><code>sp_lib.py</code></td><td>4</td><td>helpers for generators</td></tr>
 <tr><td><code>gen_runner.py</code>, <code>gen_evaluate.py</code>, <code>test_gen_evaluate.py</code></td><td>4</td><td>generator sandbox and evaluator</td></tr>
 <tr><td><code>initial_generator.py</code>, <code>gen.yaml</code></td><td>4</td><td>seed generator and run config</td></tr>
 <tr><td><code>run_evo.py</code></td><td>1–4</td><td>runner; system messages and CDES contracts for both task kinds</td></tr>
+<tr><td><code>results/results_gen/</code>, <code>results/results_gen2/</code></td><td>4</td><td>the two generator runs: programs, feedback and certificate stores</td></tr>
 <tr><td><code>results/sat/</code></td><td>3</td><td>campaign logs, seed graphs, <code>undecided_layouts.json</code></td></tr>
 <tr><td><code>REPORT.md</code></td><td>all</td><td>the running status report</td></tr>
 </table>
@@ -1271,6 +1532,15 @@ python sat_search.py --r 4 --s 6 --n 36 --auto --time 1800 --jobs 6
 
 # extension: delete 6 vertices from each seed graph and add 7
 python sat_search.py --r 4 --s 6 --extend results/sat/seeds/r46_35some.g6 --d 6 --attempts 20 --time 60 --jobs 6
+
+# re-run the queued layouts, 60 minutes each
+python run_undecided.py --time 3600 --jobs 8 --out results/sat/campaign2
+
+# published witnesses: download, check, collect; then extend a record graph
+sh witnesses/fetch_sources.sh /tmp/witness_sources
+python witnesses/build_witnesses.py --dl /tmp/witness_sources --time 120 --jobs 2
+python extend_big.py --cell 4,13 --d 0 --time 1800
+python extend_big.py --cell 4,11 --d 3 --attempts 50 --time 120 --jobs 8
 
 # evaluate one generator, then run generator evolution (spends API credit)
 RAMSEY_GEN_CELLS=4,6 RAMSEY_CERTS=results/gen_smoke/certs.sqlite \
@@ -1661,5 +1931,267 @@ python run_evo.py --config_path gen.yaml</code></pre>
 </script>
 </main>
 </div>
+<aside id="tray" class="tex2jax_ignore" role="complementary" aria-label="Source file viewer">
+  <div id="tray-resize" title="Drag to resize"></div>
+  <div class="tray-tabs" id="tray-tabs" role="tablist"></div>
+  <div class="tray-head">
+    <div class="tray-path" id="tray-path"></div>
+    <div class="tray-actions">
+      <button type="button" id="tray-copy">Copy</button>
+      <a id="tray-gh" target="_blank" rel="noopener">GitHub</a>
+      <button type="button" id="tray-close" aria-label="Close the file panel">Close</button>
+    </div>
+  </div>
+  <div class="tray-body" id="tray-body" tabindex="0"></div>
+</aside>
+<script>
+(function () {
+  "use strict";
+  // Where the files come from. Pin ref to a commit SHA to freeze what readers see.
+  var SRC = { owner: "optimisan", repo: "shinka-cdes-ramsey", ref: "main", dir: "shinka-cdes/examples/ramsey_search" };
+  var LINKED = "../shinka-cdes/examples/ramsey_search/";
+  // Files the tray can open: the files the guide links to and the bare file names it mentions.
+  var FILES = ["REPORT.md", "ramsey_kernel.c", "ramsey_kernel.py", "ramsey_core.py", "evaluate.py", "task_runner.py",
+    "sat_search.py", "subproblem.py", "sp_lib.py", "gen_runner.py", "gen_evaluate.py", "gen.yaml", "frontier.yaml",
+    "cdes_small.yaml", "initial.py", "initial_kernel.py", "initial_symmetric.py", "initial_generator.py", "run_evo.py",
+    "test_ramsey_kernel.py", "test_sat_search.py", "test_subproblem.py", "test_gen_evaluate.py", "instance_pool.json",
+    "results/sat/undecided_layouts.json", "run_undecided.py", "extend_big.py",
+    "witnesses/build_witnesses.py", "witnesses/fetch_sources.sh"];
+  var BYNAME = {};
+  FILES.forEach(function (f) { BYNAME[f.split("/").pop()] = f; });
+  var LANG = { py: "python", c: "c", yaml: "yaml", json: "json", md: "markdown", sh: "bash" };
+
+  var qs = new URLSearchParams(location.search);
+  var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  var base = qs.get("srcbase") || (local ? LINKED
+    : "https://raw.githubusercontent.com/" + SRC.owner + "/" + SRC.repo + "/" + SRC.ref + "/" + SRC.dir + "/");
+  if (base.slice(-1) !== "/") base += "/";
+  function ghBlob(path) {
+    return "https://github.com/" + SRC.owner + "/" + SRC.repo + "/blob/" + SRC.ref + "/" + SRC.dir + "/" + path;
+  }
+
+  var tray = document.getElementById("tray"), tabsEl = document.getElementById("tray-tabs"),
+      pathEl = document.getElementById("tray-path"), bodyEl = document.getElementById("tray-body"),
+      ghEl = document.getElementById("tray-gh"), copyEl = document.getElementById("tray-copy");
+  var cache = {};            // path -> {text} | {error}
+  var tabs = [];             // open paths, oldest first
+  var active = null, range = null, lastLine = null;
+
+  function esc(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  // Highlight, then cut into lines. A span that crosses a line break is closed at the end of the
+  // line and opened again at the start of the next one, so every line is well-formed HTML.
+  function lineHtml(text, lang) {
+    var html = (window.hljs && lang && window.hljs.getLanguage(lang))
+      ? window.hljs.highlight(text, { language: lang, ignoreIllegals: true }).value : esc(text);
+    var rows = html.split("\n"), open = [], out = [];
+    if (rows.length && rows[rows.length - 1] === "") rows.pop();
+    rows.forEach(function (row) {
+      var prefix = open.join(""), re = /<span[^>]*>|<\/span>/g, m;
+      while ((m = re.exec(row))) { if (m[0] === "</span>") open.pop(); else open.push(m[0]); }
+      var close = ""; for (var i = 0; i < open.length; i++) close += "</span>";
+      out.push(prefix + row + close);
+    });
+    return out;
+  }
+
+  function parseRange(v) {
+    var m = /^(\d+)(?:-(\d+))?$/.exec(v || "");
+    if (!m) return null;
+    var a = +m[1], b = m[2] ? +m[2] : a;
+    return a <= b ? [a, b] : [b, a];
+  }
+
+  function setUrl(push) {
+    var u = new URL(location.href);
+    if (active) {
+      u.searchParams.set("src", active);
+      if (range) u.searchParams.set("L", range[0] === range[1] ? String(range[0]) : range[0] + "-" + range[1]);
+      else u.searchParams.delete("L");
+    } else { u.searchParams.delete("src"); u.searchParams.delete("L"); }
+    history[push ? "pushState" : "replaceState"](null, "", u);
+  }
+
+  function paintRange(scroll) {
+    var rows = bodyEl.querySelectorAll(".ln");
+    rows.forEach(function (r, i) {
+      var n = i + 1;
+      r.classList.toggle("hl", !!range && n >= range[0] && n <= range[1]);
+    });
+    if (scroll && range) {
+      var r = document.getElementById("L" + range[0]);
+      if (r) bodyEl.scrollTop = Math.max(0, r.offsetTop - bodyEl.clientHeight / 3);
+    }
+  }
+
+  function renderTabs() {
+    tabsEl.textContent = "";
+    tabs.forEach(function (path) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "tray-tab" + (path === active ? " active" : "");
+      b.setAttribute("role", "tab"); b.setAttribute("aria-selected", path === active ? "true" : "false");
+      b.title = path;
+      var name = document.createElement("span"); name.textContent = path.split("/").pop();
+      var x = document.createElement("span"); x.className = "x"; x.textContent = "×"; x.title = "Close this file";
+      b.appendChild(name); b.appendChild(x);
+      b.addEventListener("click", function (e) {
+        if (e.target === x) { closeTab(path); } else { show(path, null, false); }
+      });
+      tabsEl.appendChild(b);
+    });
+  }
+
+  function message(html) { bodyEl.innerHTML = '<div class="tray-msg">' + html + "</div>"; }
+
+  function render() {
+    renderTabs();
+    pathEl.textContent = active ? SRC.dir + "/" + active : "";
+    ghEl.href = active ? ghBlob(active) : "#";
+    var c = cache[active];
+    if (!c) { message("Loading…"); return; }
+    if (c.error) {
+      var gh = '<a href="' + ghBlob(active) + '" target="_blank" rel="noopener">open it on GitHub</a>';
+      message(c.status === 404
+        ? "<p>This file is not available from the repository (HTTP 404). It may not have been pushed to the <b>" + esc(SRC.ref) +
+          "</b> branch yet, or it is excluded from version control.</p><p>You can try to " + gh + ".</p>"
+        : "<p>The file could not be loaded (" + esc(c.error) + ").</p><p>You can try to " + gh + ".</p>");
+      return;
+    }
+    var lang = LANG[active.split(".").pop()];
+    var lines = lineHtml(c.text, lang);
+    var html = "";
+    for (var i = 0; i < lines.length; i++) {
+      html += '<div class="ln" id="L' + (i + 1) + '"><span class="no" data-l="' + (i + 1) + '">' + (i + 1) +
+              '</span><span class="tx">' + (lines[i] || "​") + "</span></div>";
+    }
+    bodyEl.innerHTML = html;
+    bodyEl.scrollTop = 0;
+    paintRange(true);
+  }
+
+  function load(path) {
+    if (cache[path]) return Promise.resolve();
+    return fetch(base + path).then(function (r) {
+      if (!r.ok) { cache[path] = { error: "HTTP " + r.status, status: r.status }; return; }
+      return r.text().then(function (t) { cache[path] = { text: t }; });
+    }).catch(function (e) { cache[path] = { error: String(e && e.message || e) }; });
+  }
+
+  function show(path, newRange, push) {
+    if (tabs.indexOf(path) < 0) { tabs.push(path); if (tabs.length > 8) tabs.shift(); }
+    active = path; range = newRange; lastLine = newRange ? newRange[0] : null;
+    document.body.classList.add("tray-open");
+    render();
+    setUrl(push);
+    if (!cache[path]) load(path).then(function () { if (active === path) render(); });
+  }
+
+  function closeTab(path) {
+    tabs.splice(tabs.indexOf(path), 1);
+    if (!tabs.length) { closeTray(true); return; }
+    if (path === active) show(tabs[tabs.length - 1], null, false); else renderTabs();
+  }
+
+  function closeTray(push) {
+    document.body.classList.remove("tray-open");
+    active = null; range = null; tabs = [];
+    setUrl(push);
+  }
+
+  // ---- make the file names in the text clickable
+  function pathOfLink(a) {
+    var h = a.getAttribute("href") || "";
+    if (h.indexOf(LINKED) !== 0) return null;
+    var p = h.slice(LINKED.length);
+    return FILES.indexOf(p) >= 0 ? p : null;
+  }
+  var h19 = document.getElementById("s19"), h20 = document.getElementById("s20");
+  function inSection19(el) {
+    return h19 && h20 && (h19.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) &&
+           (h20.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING);
+  }
+  document.querySelectorAll("main a[href]").forEach(function (a) {
+    var p = pathOfLink(a);
+    if (!p) return;
+    a.dataset.src = p; a.classList.add("srcref");
+    a.href = ghBlob(p); a.target = "_blank"; a.rel = "noopener";
+    a.title = "Open in the side panel (Ctrl-click: GitHub)";
+  });
+  document.querySelectorAll("main span.kbd-file").forEach(function (sp) {
+    var p = BYNAME[sp.textContent.trim()];
+    if (!p || inSection19(sp)) return;
+    sp.dataset.src = p; sp.classList.add("srcref");
+    sp.setAttribute("role", "button"); sp.tabIndex = 0;
+    sp.title = "Open in the side panel";
+  });
+
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest ? e.target.closest("[data-src]") : null;
+    if (!t || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button > 0) return;
+    e.preventDefault();
+    show(t.dataset.src, null, true);
+  });
+  document.addEventListener("keydown", function (e) {
+    var t = e.target;
+    if ((e.key === "Enter" || e.key === " ") && t && t.dataset && t.dataset.src && t.getAttribute("role") === "button") {
+      e.preventDefault(); show(t.dataset.src, null, true);
+    } else if (e.key === "Escape" && document.body.classList.contains("tray-open")) {
+      closeTray(true);
+    }
+  });
+
+  // ---- line numbers: click marks a line, shift-click extends the range
+  bodyEl.addEventListener("click", function (e) {
+    var n = e.target.dataset && e.target.dataset.l;
+    if (!n) return;
+    n = +n;
+    range = (e.shiftKey && lastLine) ? [Math.min(lastLine, n), Math.max(lastLine, n)] : [n, n];
+    if (!e.shiftKey) lastLine = n;
+    paintRange(false);
+    setUrl(false);
+    try {
+      navigator.clipboard.writeText(location.href);
+      pathEl.textContent = "Link to this line copied";
+      setTimeout(function () { if (active) pathEl.textContent = SRC.dir + "/" + active; }, 1500);
+    } catch (err) { /* clipboard not available: the address bar has the link */ }
+  });
+
+  document.getElementById("tray-close").addEventListener("click", function () { closeTray(true); });
+  copyEl.addEventListener("click", function () {
+    var c = cache[active];
+    if (!c || !c.text) return;
+    try { navigator.clipboard.writeText(c.text); copyEl.textContent = "Copied"; }
+    catch (err) { copyEl.textContent = "Not copied"; }
+    setTimeout(function () { copyEl.textContent = "Copy"; }, 1200);
+  });
+
+  // ---- resize by dragging the left edge
+  var grip = document.getElementById("tray-resize");
+  var saved = parseInt(localStorage.getItem("trayWidth") || "", 10);
+  if (saved >= 320) document.documentElement.style.setProperty("--tray-w", saved + "px");
+  grip.addEventListener("pointerdown", function (e) {
+    grip.setPointerCapture(e.pointerId); grip.classList.add("drag"); e.preventDefault();
+  });
+  grip.addEventListener("pointermove", function (e) {
+    if (!grip.classList.contains("drag")) return;
+    var w = Math.max(320, Math.min(window.innerWidth * 0.8, window.innerWidth - e.clientX));
+    document.documentElement.style.setProperty("--tray-w", Math.round(w) + "px");
+  });
+  grip.addEventListener("pointerup", function (e) {
+    grip.classList.remove("drag");
+    try { localStorage.setItem("trayWidth", String(Math.round(tray.getBoundingClientRect().width))); } catch (err) { /* private mode */ }
+  });
+
+  // ---- URL state: ?src=file&L=12-30
+  function fromUrl(push) {
+    var q = new URLSearchParams(location.search), src = q.get("src");
+    if (src && FILES.indexOf(src) >= 0) { if (src !== active) show(src, parseRange(q.get("L")), push); }
+    else if (document.body.classList.contains("tray-open")) closeTray(false);
+  }
+  window.addEventListener("popstate", function () { fromUrl(false); });
+  document.addEventListener("DOMContentLoaded", function () { fromUrl(false); });
+  if (document.readyState !== "loading") fromUrl(false);
+})();
+</script>
 </body>
 </html>

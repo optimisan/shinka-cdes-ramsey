@@ -19,7 +19,7 @@ Read [CDES_IMPLEMENTATION.md](CDES_IMPLEMENTATION.md) for verification runs and 
 Install the package in editable mode from the project root.
 
 ```sh
-uv venv .venv
+uv venv --python 3.11 .venv
 uv pip install --python .venv/bin/python -e ./shinka-cdes pytest
 ```
 
