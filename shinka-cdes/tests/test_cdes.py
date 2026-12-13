@@ -144,6 +144,28 @@ def test_evaluator_failure_recording_and_restart(tmp_path):
     assert len(database_for(owner).recent()) == 1
 
 
+def test_failure_certificate_does_not_nest_prompts(tmp_path):
+    """A failure certificate must not embed the LLM prompt (which already contains the
+    recent certificates), or prompts double with every failure."""
+    from shinka.cdes.controller import database_for, record_evaluation
+
+    owner = SimpleNamespace(
+        results_dir=str(tmp_path),
+        evo_config=SimpleNamespace(cdes_enabled=True, cdes_contract="specific task"),
+    )
+    for i in range(6):
+        prompt = json.dumps({"certificates": database_for(owner).recent()})
+        program = SimpleNamespace(
+            correct=False, code=f"broken {i}", id=f"p{i}", text_feedback="x" * 5000,
+            metadata={"llm_result": {"msg": prompt}, "stdout_log": "y" * 9000 + "TypeError: boom"},
+        )
+        record_evaluation(owner, program)
+    rows = database_for(owner).recent()
+    assert len(json.dumps(rows)) < 6 * 5000
+    assert rows[0]["payload"]["metadata"]["stdout_log"].endswith("TypeError: boom")
+    assert "llm_result" not in rows[0]["payload"]["metadata"]
+
+
 def test_invalid_analyzer_cannot_approve_candidate(tmp_path):
     llm = Scripted(
         [{"block": "def approximate(x): return x", "done": True}, {"decision": "maybe"}]

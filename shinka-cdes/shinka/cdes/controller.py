@@ -278,11 +278,34 @@ async def query_with_cdes(owner, cdes_llm_kwargs=None, **kwargs):
     return await controller.generate(owner.llm.query, **kwargs)
 
 
+FAILURE_TEXT_CHARS = 2000  # tail of each error text kept as evidence
+
+
+def _failure_evidence(program):
+    """Bounded failure evidence: the tails of the error texts, never the whole metadata.
+
+    Program metadata holds llm_result, whose prompt already contains the recent
+    certificates; storing it would nest every earlier certificate inside each new one,
+    so prompts would double with every failure."""
+    metadata = getattr(program, "metadata", None) or {}
+    evidence = {}
+    for key in ("error", "stderr_log", "stdout_log"):
+        value = metadata.get(key)
+        if value:
+            evidence[key] = str(value)[-FAILURE_TEXT_CHARS:]
+    feedback = getattr(program, "text_feedback", "")
+    if feedback:
+        if not isinstance(feedback, str):
+            feedback = "\n".join(map(str, feedback))
+        evidence["text_feedback"] = feedback[-FAILURE_TEXT_CHARS:]
+    return evidence
+
+
 def record_evaluation(owner, program):
     """Preserve evaluator failures as evidence, without claiming general validity."""
     if getattr(owner.evo_config, "cdes_enabled", False) and not program.correct:
         database_for(owner).add(
             "evaluation_failure",
             program.code,
-            {"program_id": program.id, "metadata": program.metadata},
+            {"program_id": program.id, "metadata": _failure_evidence(program)},
         )
