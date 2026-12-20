@@ -1,0 +1,69 @@
+# PATTERN EVOLUTION WITH HEURICA (CDES): blockwise generation, contract checks, LLM conflict analysis.
+# Run: python run_pattern.py --config_path pattern_heurica.yaml   (needs OPENROUTER_API_KEY)
+# Same task as pattern.yaml (plain ShinkaEvolve), so the two runs can be compared.
+eval_time_limit: 00:10:00
+pattern_env:
+  RAMSEY_PAT_CELLS: 3,10,39,0;3,10,40,1;4,6,36,1
+  RAMSEY_PAT_MAX: '4'
+  RAMSEY_PAT_SECONDS: '20'
+  RAMSEY_PAT_CONFLICTS: '200000'
+  RAMSEY_EVAL_WORKERS: '2'
+  RAMSEY_CERTS: results/results_pattern_heurica/certs.sqlite
+max_evaluation_jobs: 1
+max_proposal_jobs: 1
+max_db_workers: 1
+db_config:
+  num_islands: 2
+  archive_size: 40
+  elite_selection_ratio: 0.3
+  num_archive_inspirations: 2
+  num_top_k_inspirations: 2
+  migration_interval: 10
+  migration_rate: 0.1
+  island_elitism: true
+  enforce_island_separation: true
+  parent_selection_strategy: weighted
+  parent_selection_lambda: 10
+  archive_selection_strategy: crowding
+  island_selection_strategy: equal
+  archive_criteria:
+    combined_score: 1.0
+    loc: -0.1
+evo_config:
+  cdes_enabled: true
+  cdes_max_rounds: 6
+  cdes_symbolic: ''
+  patch_types:
+  - full
+  patch_type_probs:
+  - 1.0
+  num_generations: 15
+  max_api_costs: 2.0
+  max_patch_resamples: 2
+  max_patch_attempts: 2
+  max_novelty_attempts: 1
+  job_type: local
+  language: python
+  llm_models:
+  - openrouter/deepseek/deepseek-v4.1-flash-1017
+  - openrouter/z-ai/glm-5.3-flash
+  llm_kwargs:
+    temperatures:
+    - 0.0
+    - 0.5
+    - 0.8
+    reasoning_efforts:
+    - medium
+    max_tokens: 65535
+  embedding_model: openrouter/openai/text-embedding-3-small
+  code_embed_sim_threshold: 0.99
+  novelty_llm_models:
+  - openrouter/deepseek/deepseek-v4.1-flash-1017
+  novelty_llm_kwargs:
+    temperatures:
+    - 0.0
+  init_program_path: initial_pattern.py
+  results_dir: results/results_pattern_heurica
+  use_text_feedback: true
+  meta_rec_interval: 5
+  evolve_prompts: true

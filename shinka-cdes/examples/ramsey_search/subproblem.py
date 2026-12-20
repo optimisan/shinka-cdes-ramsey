@@ -348,7 +348,8 @@ def _degree_clauses(sp: Subproblem, r: int, s: int, top: int):
 
 def solve(sp: Subproblem, r: int, s: int, conflicts: Optional[int] = 2_000_000,
           seconds: Optional[float] = None, degree: bool = False, solver: str = "cadical195",
-          cuts: int = 200, certs: Optional["CertStore"] = None, out_dir: Optional[str] = None) -> dict:
+          cuts: int = 200, certs: Optional["CertStore"] = None, out_dir: Optional[str] = None,
+          select=None) -> dict:
     """Exact search of one subproblem. Status: sat (verified twice), unsat, or budget."""
     if certs is not None:
         hit = certs.lookup(sp, r, s, conflicts)
@@ -425,6 +426,7 @@ def solve(sp: Subproblem, r: int, s: int, conflicts: Optional[int] = 2_000_000,
         g = K.graph(rows, limit=20_000_000)
         new = 0
         listed = 0
+        fresh = []  # candidate clauses this iteration: (clause, is_indep, set)
         for indep, size in ((False, r), (True, s)):
             sets = g.list_sets(size, indep, cuts, seed=iters * 2 + indep)
             listed += len(sets) if len(sets) < cuts else sum(g.count(r, s, 100_000)[indep:indep + 1])
@@ -437,8 +439,22 @@ def solve(sp: Subproblem, r: int, s: int, conflicts: Optional[int] = 2_000_000,
                 cl = tuple(sorted(vs)) if indep else tuple(sorted(-v for v in vs))
                 if cl not in seen:
                     seen.add(cl)
-                    sat.add(cl)
-                    new += 1
+                    fresh.append((cl, indep, tuple(cset)))
+        if fresh and select is not None:
+            # Clause-selection heuristic. Every candidate is a genuine violated set, so any subset is
+            # sound; keep at least one clause so the loop always makes progress.
+            chosen = [fresh[i] for i in select(fresh, dict(iteration=iters, n=sp.n, r=r, s=s,
+                                                           nvars=sp.nvars, clauses_so_far=n_cl))]
+            if not chosen:
+                chosen = fresh[:1]
+            for c in fresh:
+                if c not in chosen:
+                    seen.discard(c[0])  # unused candidates may be proposed again later
+        else:
+            chosen = fresh
+        for cl, _, _ in chosen:
+            sat.add(cl)
+            new += 1
         n_cl += new
         if rows != start_rows and (best_v is None or listed < best_v):
             best_v, best_rows = listed, rows

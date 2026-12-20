@@ -130,8 +130,9 @@ def main() -> None:
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         ctx = L2Context(d)
-        signal.signal(signal.SIGPROF, _on_budget)
-        signal.setitimer(signal.ITIMER_PROF, max(0.1, float(d["budget"])))
+        if hasattr(signal, "SIGPROF"):  # Linux/macOS only; on Windows the program watches ctx.time_left()
+            signal.signal(signal.SIGPROF, _on_budget)
+            signal.setitimer(signal.ITIMER_PROF, max(0.1, float(d["budget"])))
         res = None
         try:
             res = mod.improve(ctx)
@@ -139,7 +140,8 @@ def main() -> None:
             out["note"] = "CPU budget spent; used ctx.report()" if ctx.reported else \
                 "CPU budget spent and nothing reported"
         finally:
-            signal.setitimer(signal.ITIMER_PROF, 0)
+            if hasattr(signal, "SIGPROF"):
+                signal.setitimer(signal.ITIMER_PROF, 0)
         if res is None:
             cands = list(ctx.reported)
         elif isinstance(res, dict):
